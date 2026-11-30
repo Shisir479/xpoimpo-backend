@@ -5,13 +5,52 @@ import { ProductSearchableFields } from "./product.const";
 import { TProduct } from "./product.interface";
 import { ProductModel } from "./product.model";
 import { CategoryModel } from "../category/category.model";
+import { ShopModel } from "../shop/shop.model";
 
 // const createProductOnDB = async (payload: TProduct) => {
 //   const result = await ProductModel.create(payload);
 //   return result;
 // };
 
+import { VendorTierModel } from "../vendorTier/vendorTier.model";
+
 const createProductOnDB = async (payload: TProduct) => {
+  if (payload.shopId) {
+    const shop = await ShopModel.findById(payload.shopId);
+    if (shop) {
+      // Look up dynamic tier definition
+      const tier = await VendorTierModel.findOne({ slug: shop.tier || "standard" });
+      const maxAllowed = tier?.maxProducts || shop.maxProductsLimit || 10;
+      const maxImagesAllowed = tier?.maxImagesPerProduct || (shop as any).maxImagesLimit || 5;
+
+      const currentProductCount = await ProductModel.countDocuments({ shopId: payload.shopId });
+
+      if (currentProductCount >= maxAllowed) {
+        throw new AppError(
+          400,
+          `Product upload limit reached for ${shop.tier?.toUpperCase() || "STANDARD"} tier (Limit: ${maxAllowed} products). Contact admin or upgrade your tier.`
+        );
+      }
+
+      // Restrict product images according to tier limit
+      const galleryCount = Array.isArray(payload.gallery) ? payload.gallery.length : 0;
+      if (galleryCount > maxImagesAllowed) {
+        throw new AppError(
+          400,
+          `Image upload limit exceeded for your tier (Maximum ${maxImagesAllowed} gallery images allowed).`
+        );
+      }
+
+      // Check featured product eligibility
+      if (payload.isFeatured && tier && !tier.hasFeaturedProducts) {
+        throw new AppError(
+          400,
+          `Your membership tier (${tier.name}) does not include Featured Product showcase privileges.`
+        );
+      }
+    }
+  }
+
   if (payload.commission) {
     const { regularValue, retailValue } = payload.commission;
     if (regularValue < 0 || retailValue < 0) {

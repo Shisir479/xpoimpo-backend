@@ -28,6 +28,10 @@ import { VendorRoutes } from "../modules/vendor/vendor.route";
 import { WithdrawalRoutes } from "./../modules/withdrawals/withdrawals.routes";
 
 import { steadfastRoutes } from "../modules/courier/steadfast.routes";
+import { RFQRoutes } from "../modules/rfq/rfq.route";
+import { LeadRoutes } from "../modules/lead/lead.route";
+import { SubscriptionRoutes } from "../modules/subscription/subscription.route";
+import { VendorTierRoutes } from "../modules/vendorTier/vendorTier.route";
 
 const router = express.Router();
 
@@ -143,6 +147,22 @@ const moduleRoutes = [
   {
     path: "/steadfast",
     route: steadfastRoutes,
+  },
+  {
+    path: "/rfq",
+    route: RFQRoutes,
+  },
+  {
+    path: "/leads",
+    route: LeadRoutes,
+  },
+  {
+    path: "/subscription",
+    route: SubscriptionRoutes,
+  },
+  {
+    path: "/vendor-tiers",
+    route: VendorTierRoutes,
   },
 ];
 

@@ -72,24 +72,36 @@ const commissionZodSchema = z.object({
   allowManualOverride: z.boolean().optional().default(false),
 });
 
-// productInfo validation
+// productInfo validation for B2B Marketplace
 const productInfoZodSchema = z.object({
-  price: z.number({
-    error: () => "Price is required!",
-  }),
-  salePrice: z.number({
-    error: () => "Sale price is required!",
-  }),
-  retailPrice: z.number().optional(),
-  wholeSalePrice: z.number().optional(),
-  discount: z.number().optional(),
-  quantity: z.number({
-    error: () => "Quantity is required!",
-  }),
   sku: z.string().optional(),
+  moq: z.number({
+    error: () => "Minimum Order Quantity (MOQ) is required!",
+  }).min(1, "MOQ must be at least 1"),
+  supplyCapacity: z.string().optional(),
+  sampleAvailable: z.boolean().optional(),
+  customizationAvailable: z.boolean().optional(),
+  countryOfOrigin: z.string().optional(),
+  leadTime: z.string().optional(),
   width: z.string().optional(),
   height: z.string().optional(),
   length: z.string().optional(),
+  weight: z.string().optional(),
+  packagingDetails: z.string().optional(),
+
+  // B2B Pricing Fields
+  price: z.number().optional().nullable(),
+  currency: z.enum(["BDT", "USD"]).optional().default("BDT"),
+  priceUnit: z.string().optional().default("Piece"),
+  showPrice: z.boolean().optional().default(true),
+  negotiable: z.boolean().optional().default(false),
+
+  // Optional legacy e-commerce fields
+  salePrice: z.number().optional().default(0),
+  retailPrice: z.number().optional(),
+  wholeSalePrice: z.number().optional(),
+  discount: z.number().optional(),
+  quantity: z.number().optional().default(0),
   isDigital: z.boolean().optional(),
   digital: z.string().optional(),
   isExternal: z.boolean().optional(),
@@ -103,11 +115,11 @@ const attributeZodSchema = z.object({
 
 const variantInfoZodSchema = z.object({
   attributes: z.record(z.string(), z.string()),
-  price: z.number(),
-  salePrice: z.number(),
-  quantity: z.number(),
   sku: z.string().optional(),
   image: z.string().optional(),
+  price: z.number().optional().default(0),
+  salePrice: z.number().optional().default(0),
+  quantity: z.number().optional().default(0),
 });
 
 // Main Product Validation

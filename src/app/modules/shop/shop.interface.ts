@@ -65,6 +65,10 @@ export type TShop = {
   status: "active" | "inactive" | "pending";
   isApproved: boolean;
   coupons: Types.ObjectId[];
+  tier: "silver" | "gold" | "platinum";
+  maxProductsLimit: number;
+  subscriptionExpiresAt?: Date;
+  leadAccessLimit?: number;
 };
 
 export type TShopStatusToggle = {

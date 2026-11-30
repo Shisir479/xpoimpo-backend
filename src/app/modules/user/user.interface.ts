@@ -3,12 +3,12 @@ import { userRole } from "./user.const";
 type TUserRoles =
   | "customer"
   | "vendor"
-  | "sr"
   | "seller"
   | "vendor-staff"
   | "admin"
   | "admin-staff"
-  | "super-admin";
+  | "super-admin"
+  | "sr";
 
 type TGender = "male" | "female" | "other";
 
@@ -50,6 +50,9 @@ export type TUser = {
   socials?: string[];
   cardInfo?: null;
   auths: IAuthProvider[];
+  buyerCategory?: string;
+  companyName?: string;
+  designation?: string;
 };
 
 export type TUserRole = keyof typeof userRole;

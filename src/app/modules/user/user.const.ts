@@ -5,8 +5,8 @@ export const userRoles = [
   "admin",
   "admin-staff",
   "super-admin",
-  "sr",
   "seller",
+  "sr",
 ];
 
 export const possibleGenders = ["male", "female", "other"];

@@ -39,12 +39,7 @@ const userSchema = new Schema<TUser>(
     },
     email: {
       type: String,
-      required: [
-        function (this: any) {
-          return this.role !== "sr";
-        },
-        "Email is required to create a user!",
-      ],
+      required: [true, "Email is required to create a user!"],
       unique: true,
       sparse: true,
       lowercase: true,
@@ -105,6 +100,18 @@ const userSchema = new Schema<TUser>(
     auths: {
       type: [authProviderSchema],
       default: undefined,
+    },
+    buyerCategory: {
+      type: String,
+      default: "",
+    },
+    companyName: {
+      type: String,
+      default: "",
+    },
+    designation: {
+      type: String,
+      default: "",
     },
   },
   {

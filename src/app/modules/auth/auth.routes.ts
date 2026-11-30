@@ -5,6 +5,9 @@ import validateRequest from "../../middlewares/validateRequest";
 import { userRoles } from "../user/user.const";
 import { AuthController } from "./auth.controller";
 import { AuthValidations } from "./auth.validations";
+import { B2BAuthControllers } from "./b2bAuth.controller";
+
+import { multerUpload } from "../../config/multer.config";
 
 const router = express.Router();
 
@@ -15,6 +18,13 @@ router.post(
   validateRequest(AuthValidations.registerUser),
   AuthController.registerUser
 );
+
+// B2B Specific Registrations
+router.post("/register-buyer", B2BAuthControllers.registerBuyer);
+router.post("/register-vendor", multerUpload.single("logo"), B2BAuthControllers.registerVendor);
+
+// Admin Data Export (Excel / CSV / Word compatible)
+router.get("/export-users", checkAuth("admin", "super-admin"), B2BAuthControllers.exportUsersData);
 
 router.post(
   "/login",

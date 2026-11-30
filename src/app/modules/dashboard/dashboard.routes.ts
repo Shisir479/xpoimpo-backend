@@ -7,6 +7,8 @@ import auth from "../../middlewares/auth";
 
 const router = express.Router();
 
+router.get("/b2b-summary", dashboardControllers.getB2BDashboardSummary);
+
 router.get("/user", auth("customer", "admin", "vendor", "user" as any), dashboardControllers.getUserDashboardStats);
 
 router.post(

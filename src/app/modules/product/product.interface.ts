@@ -28,16 +28,32 @@ export type TExternal = {
 };
 
 export type TProductInfo = {
-  price: number;
-  salePrice: number;
+  sku?: string;
+  moq: number; // Minimum Order Quantity (required for B2B)
+  supplyCapacity?: string;
+  sampleAvailable?: boolean;
+  customizationAvailable?: boolean;
+  countryOfOrigin?: string;
+  leadTime?: string;
+  width?: string;
+  height?: string;
+  length?: string;
+  weight?: string;
+  packagingDetails?: string;
+
+  // B2B Pricing Fields
+  price?: number;
+  currency?: "BDT" | "USD";
+  priceUnit?: string;
+  showPrice?: boolean;
+  negotiable?: boolean;
+
+  // Legacy fields kept optional for backward compatibility
+  salePrice?: number;
   retailPrice?: number;
   wholeSalePrice?: number;
   discount?: number;
-  quantity: number;
-  sku: string;
-  width: string;
-  height: string;
-  length: string;
+  quantity?: number;
   isDigital?: boolean;
   digital?: string;
   isExternal?: boolean;
@@ -51,11 +67,12 @@ export type TAttribute = {
 
 export type TVariantInfo = {
   attributes: { [key: string]: string };
-  price: number;
-  salePrice: number;
-  quantity: number;
   sku?: string;
   image?: string;
+  // Optional legacy fields for backward compatibility
+  price?: number;
+  salePrice?: number;
+  quantity?: number;
 };
 
 export type TFeature = {

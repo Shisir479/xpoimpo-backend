@@ -67,52 +67,246 @@ const deleteDashboard = async (id: string) => {
 import { UserModel } from "../user/user.model";
 import { OrderModel } from "../order/order.model";
 import { CustomerModel } from "../customer/customer.model";
+import { ProductModel } from "../product/product.model";
+import { ShopModel } from "../shop/shop.model";
+import { RFQModel } from "../rfq/rfq.model";
 import AppError from "../../errors/handleAppError";
 
-const getUserDashboardStats = async (email: string) => {
-  console.log("==> Dashboard Stats requested for email:", email);
-  const user = await UserModel.findOne({ email });
-  if (!user) {
-    console.error("==> User not found for email:", email);
-    throw new AppError(404, "User not found");
+const getB2BDashboardSummary = async (query: { startDate?: string; endDate?: string }) => {
+  const { startDate, endDate } = query;
+  
+  // Date filter for created records if provided
+  const dateFilter: any = {};
+  if (startDate && endDate) {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    end.setHours(23, 59, 59, 999);
+    dateFilter.createdAt = { $gte: start, $lte: end };
+  } else if (startDate) {
+    const start = new Date(startDate);
+    dateFilter.createdAt = { $gte: start };
+  } else if (endDate) {
+    const end = new Date(endDate);
+    end.setHours(23, 59, 59, 999);
+    dateFilter.createdAt = { $lte: end };
   }
 
-  const orders = await OrderModel.find({ 
-    $or: [{ orderBy: user._id }, { orderBy: user._id.toString() }] 
-  }).sort({ createdAt: -1 });
+  // 1. PRODUCT STATISTICS
+  const totalProducts = await ProductModel.countDocuments(dateFilter);
+  const publishedProducts = await ProductModel.countDocuments({
+    ...dateFilter,
+    "description.status": "publish",
+  });
+  const draftProducts = await ProductModel.countDocuments({
+    ...dateFilter,
+    "description.status": "draft",
+  });
+  const pendingProducts = await ProductModel.countDocuments({
+    ...dateFilter,
+    "description.status": { $in: ["pending", "pending-approval", "inactive"] },
+  });
+  const rejectedProducts = await ProductModel.countDocuments({
+    ...dateFilter,
+    "description.status": "rejected",
+  });
 
-  console.log("==> Found orders for user:", user._id, " Count:", orders.length);
+  // 2. VENDOR STATISTICS & TIERS
+  const totalVendors = await UserModel.countDocuments({
+    ...dateFilter,
+    role: "vendor",
+  });
+  const activeShops = await ShopModel.countDocuments({
+    ...dateFilter,
+    status: { $in: ["active", "pending"] },
+  });
 
-  const pendingOrders = orders.filter(o => ["pending", "processing"].includes(o.status || ""));
-  const deliveredOrders = orders.filter(o => o.status === "delivered");
+  // Dynamic Tier Summary
+  const { VendorTierModel } = require("../vendorTier/vendorTier.model");
+  const tiersCount = await VendorTierModel.countDocuments();
+  const activeTiersCount = await VendorTierModel.countDocuments({ isActive: true });
 
-  const customer = await CustomerModel.findOne({ userId: user._id });
+  // 3. BUYER STATISTICS
+  const totalBuyers = await UserModel.countDocuments({
+    ...dateFilter,
+    role: "customer",
+  });
+
+  // 4. INQUIRY (RFQ) STATISTICS
+  const totalInquiries = await RFQModel.countDocuments(dateFilter);
+  const newInquiries = await RFQModel.countDocuments({
+    ...dateFilter,
+    status: "open",
+    proposalsCount: 0,
+  });
+  const pendingInquiries = await RFQModel.countDocuments({
+    ...dateFilter,
+    status: { $in: ["open", "in-negotiation"] },
+  });
+  const respondedInquiries = await RFQModel.countDocuments({
+    ...dateFilter,
+    $or: [
+      { status: "closed" },
+      { proposalsCount: { $gt: 0 } },
+    ],
+  });
+
+  // 5. CHARTS ANALYTICS
+  // Determine grouping format based on date range duration
+  let dateFormat = "%Y-%m";
+  if (startDate && endDate) {
+    const diffDays = Math.ceil(
+      (new Date(endDate).getTime() - new Date(startDate).getTime()) / (1000 * 3600 * 24)
+    );
+    if (diffDays <= 2) {
+      dateFormat = "%H:00"; // Hourly for daily
+    } else if (diffDays <= 31) {
+      dateFormat = "%Y-%m-%d"; // Daily for weekly/monthly
+    }
+  }
+
+  // 5.1 Inquiry Analytics (Grouped by Date Format)
+  const inquiryAnalytics = await RFQModel.aggregate([
+    ...(Object.keys(dateFilter).length > 0 ? [{ $match: dateFilter }] : []),
+    {
+      $group: {
+        _id: {
+          $dateToString: { format: dateFormat, date: "$createdAt" },
+        },
+        inquiries: { $sum: 1 },
+        proposals: { $sum: "$proposalsCount" },
+      },
+    },
+    { $sort: { _id: 1 } },
+    { $limit: 30 },
+  ]);
+
+  // 5.2 Vendor Registration Growth
+  const vendorGrowth = await UserModel.aggregate([
+    {
+      $match: {
+        role: "vendor",
+        ...(dateFilter.createdAt ? { createdAt: dateFilter.createdAt } : {}),
+      },
+    },
+    {
+      $group: {
+        _id: {
+          $dateToString: { format: dateFormat, date: "$createdAt" },
+        },
+        vendors: { $sum: 1 },
+      },
+    },
+    { $sort: { _id: 1 } },
+    { $limit: 30 },
+  ]);
+
+  // 5.3 Product Status Distribution
+  const productDistribution = [
+    { name: "Published", count: publishedProducts, color: "#10B981" },
+    { name: "Draft", count: draftProducts, color: "#6B7280" },
+    { name: "Pending", count: pendingProducts, color: "#F59E0B" },
+    { name: "Rejected", count: rejectedProducts, color: "#EF4444" },
+  ];
+
+  // 6. RECENT ACTIVITY LISTS
+  // 6.1 Recent Inquiries (populated with buyer and proposals)
+  const recentInquiries = await RFQModel.find(dateFilter)
+    .sort({ createdAt: -1 })
+    .limit(5)
+    .populate("buyerId", "name email contactNo")
+    .populate("proposals.vendorId", "name email")
+    .populate("proposals.shopId", "basicInfo.name")
+    .lean();
+
+  const formattedInquiries = recentInquiries.map((rfq: any) => {
+    const buyerName = rfq.buyerId?.name || "Direct Buyer";
+    const productName = rfq.title || "Bulk Sourcing Inquiry";
+    const vendorName =
+      rfq.proposals?.[0]?.shopId?.basicInfo?.name ||
+      rfq.proposals?.[0]?.vendorId?.name ||
+      "Multiple Vendors (Open)";
+    const inquiryDate = rfq.createdAt ? new Date(rfq.createdAt).toISOString() : new Date().toISOString();
+    const status = rfq.status === "open" ? "New" : (rfq.status === "in-negotiation" ? "In Discussion" : "Responded");
+
+    return {
+      id: rfq._id?.toString(),
+      buyerName,
+      productName,
+      vendorName,
+      inquiryDate,
+      status,
+      quantity: `${rfq.quantity || 1} ${rfq.unit || 'pcs'}`,
+    };
+  });
+
+  // 6.2 Recent Vendor Registrations
+  const recentVendors = await ShopModel.find(dateFilter)
+    .sort({ createdAt: -1 })
+    .limit(5)
+    .populate("vendorId", "name email contactNo")
+    .lean();
+
+  const formattedVendors = recentVendors.map((shop: any) => ({
+    id: shop._id?.toString(),
+    vendorName: shop.vendorId?.name || "Vendor User",
+    companyName: shop.basicInfo?.name || "Registered Enterprise",
+    registrationDate: shop.createdAt ? new Date(shop.createdAt).toISOString() : new Date().toISOString(),
+    status: shop.status === "active" ? "Active" : "Onboarded",
+    tier: shop.tier || "silver",
+  }));
+
+  // 6.3 Recently Added Products
+  const recentProducts = await ProductModel.find(dateFilter)
+    .sort({ createdAt: -1 })
+    .limit(5)
+    .populate("shopId", "basicInfo.name")
+    .populate("brandAndCategories.categories", "name")
+    .lean();
+
+  const formattedProducts = recentProducts.map((prod: any) => ({
+    id: prod._id?.toString(),
+    productName: prod.description?.name || "Product Item",
+    vendorName: (prod.shopId as any)?.basicInfo?.name || "Platform Verified",
+    category: (prod.brandAndCategories?.categories as any)?.[0]?.name || "General Goods",
+    createdDate: prod.createdAt ? new Date(prod.createdAt).toISOString() : new Date().toISOString(),
+    productStatus: prod.description?.status || "draft",
+    moq: prod.productInfo?.moq || 1,
+    featuredImg: prod.featuredImg || "",
+  }));
 
   return {
-    totalOrders: orders.length,
-    pendingOrders: pendingOrders.length,
-    deliveredOrders: deliveredOrders.length,
-    wishlistItems: customer?.wishlist?.length || 0,
-    savedCards: customer?.cardInfo ? 1 : 0,
-    addressesCount: customer?.address?.length || 0,
-    recentOrders: orders.slice(0, 5).map((o: any) => ({
-      id: `ORD-${(o._id?.toString() || "").slice(-5).toUpperCase()}`,
-      createdAt: o.createdAt instanceof Date ? o.createdAt.toISOString().split("T")[0] : 
-                 (typeof o.createdAt === 'string' ? o.createdAt.split("T")[0] : ""),
-      totalAmount: o.totalAmount || 0,
-      status: o.status === "pending" ? "Processing" : (o.status === "delivered" ? "Delivered" : "Processing"),
-      items: o.totalQuantity || 1
-    })),
-    recentActivity: [
-      ...orders.slice(0, 1).map((o: any) => ({
-         id: o._id?.toString() || "unknown",
-         title: `Order #ORD-${(o._id?.toString() || "").slice(-5).toUpperCase()} ${o.status === "delivered" ? "Delivered" : "Updated"}`,
-         desc: `Your order has been ${o.status || "created"}.`,
-         time: "Recently"
-      })),
-      { id: 'wa', title: 'Added to Wishlist', desc: 'You added a new item to your wishlist.', time: 'Yesterday' },
-      { id: 'up', title: 'Profile Updated', desc: 'You successfully updated your profile information.', time: 'Recently' }
-    ]
+    products: {
+      total: totalProducts,
+      published: publishedProducts,
+      pending: pendingProducts,
+      draft: draftProducts,
+      rejected: rejectedProducts,
+    },
+    vendors: {
+      total: totalVendors,
+      active: activeShops,
+      totalTiers: tiersCount,
+      activeTiers: activeTiersCount,
+    },
+    buyers: {
+      total: totalBuyers,
+    },
+    inquiries: {
+      total: totalInquiries,
+      new: newInquiries,
+      pending: pendingInquiries,
+      responded: respondedInquiries,
+    },
+    charts: {
+      inquiryAnalytics,
+      vendorGrowth,
+      productDistribution,
+    },
+    recentActivities: {
+      recentInquiries: formattedInquiries,
+      recentVendors: formattedVendors,
+      recentProducts: formattedProducts,
+    },
   };
 };
 
@@ -122,5 +316,5 @@ export const dashboardService = {
   getDashboardById,
   updateDashboard,
   deleteDashboard,
-  getUserDashboardStats,
+  getB2BDashboardSummary,
 };

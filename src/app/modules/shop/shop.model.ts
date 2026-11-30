@@ -106,6 +106,44 @@ const shopSchema = new Schema<TShop>(
     },
     isApproved: { type: Boolean, default: false },
     coupons: [{ type: Schema.Types.ObjectId, ref: "coupon" }],
+    tier: {
+      type: String,
+      default: "standard",
+    },
+    tierId: {
+      type: Schema.Types.ObjectId,
+      ref: "vendor_tier",
+    },
+    maxProductsLimit: {
+      type: Number,
+      default: 10,
+    },
+    maxImagesLimit: {
+      type: Number,
+      default: 5,
+    },
+    isFeaturedShop: {
+      type: Boolean,
+      default: false,
+    },
+    hasPriorityListing: {
+      type: Boolean,
+      default: false,
+    },
+    paymentInfoRecord: {
+      amount: { type: Number, default: 0 },
+      transactionId: { type: String, default: "" },
+      paidAt: { type: Date, default: Date.now },
+      paymentMethod: { type: String, default: "one-time-registration" },
+      tierName: { type: String, default: "" },
+    },
+    subscriptionExpiresAt: {
+      type: Date,
+    },
+    leadAccessLimit: {
+      type: Number,
+      default: 0,
+    },
   },
   { timestamps: true }
 );
