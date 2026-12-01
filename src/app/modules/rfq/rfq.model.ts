@@ -27,6 +27,8 @@ export type TRFQ = {
   status: TRFQStatus;
   proposals: TRFQProposal[];
   proposalsCount: number;
+  targetShopId?: Types.ObjectId;
+  productId?: Types.ObjectId;
 };
 
 const rfqProposalSchema = new Schema<TRFQProposal>(
@@ -95,6 +97,14 @@ const rfqSchema = new Schema<TRFQ>(
     proposalsCount: {
       type: Number,
       default: 0,
+    },
+    targetShopId: {
+      type: Schema.Types.ObjectId,
+      ref: "shop",
+    },
+    productId: {
+      type: Schema.Types.ObjectId,
+      ref: "product",
     },
   },
   {

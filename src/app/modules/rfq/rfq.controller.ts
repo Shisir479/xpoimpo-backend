@@ -8,7 +8,10 @@ import AppError from "../../errors/handleAppError";
 
 // Create RFQ / Timeline Post (by B2B Buyer or Customer)
 const createRFQ = catchAsync(async (req: Request, res: Response) => {
-  const buyerId = (req.user as any)?._id;
+  const buyerId =
+    (req.user as any)?._id ||
+    (req.user as any)?.userId ||
+    req.body.buyerId;
   const payload = { ...req.body, buyerId };
   const result = await RFQModel.create(payload);
 
@@ -59,10 +62,11 @@ const getTimelinePosts = catchAsync(async (req: Request, res: Response) => {
 // Submit Quotation / Proposal by Vendor
 const submitQuotation = catchAsync(async (req: Request, res: Response) => {
   const user = req.user as any;
+  const vendorId = user?._id || user?.userId || req.body.vendorId;
   const { rfqId } = req.params;
   const { offeredPrice, minimumOrderQuantity, deliveryTimeDays, note, unit } = req.body;
 
-  const shop = await ShopModel.findOne({ vendorId: user._id });
+  const shop = await ShopModel.findOne({ vendorId });
   if (!shop) {
     throw new AppError(httpStatus.NOT_FOUND, "Vendor shop profile not found.");
   }
@@ -81,7 +85,7 @@ const submitQuotation = catchAsync(async (req: Request, res: Response) => {
   }
 
   const proposal = {
-    vendorId: user._id,
+    vendorId,
     shopId: shop._id,
     offeredPrice,
     minimumOrderQuantity: minimumOrderQuantity || 1,
