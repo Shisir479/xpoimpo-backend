@@ -14,6 +14,9 @@ export type TVendorTier = {
   hasFeaturedProducts: boolean; // Eligible to mark products as featured
   hasBusinessAnalytics: boolean; // Access to detailed inquiry analytics
   hasPriorityListing: boolean; // Priority ranking in search/catalog
+  canViewRfqBuyerInfo?: boolean; // Can view buyer contact details on RFQs
+  canSubmitRfqQuotation?: boolean; // Can submit quotations on general RFQs
+  canSubmitProductQuotation?: boolean; // Can submit quotations on product inquiries
   badgeIcon?: string; // Optional icon identifier or emoji
   displayOrder: number; // Sorting order in UI
   isActive: boolean; // Active or deactivated

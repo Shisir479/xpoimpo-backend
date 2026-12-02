@@ -48,10 +48,12 @@ const validateProductsAndOverlap = async (payload: TCampaign, campaignId?: strin
   for (const item of payload.products) {
     const product = products.find((entry) => entry._id.toString() === item.productId.toString());
     if (!product) continue;
-    if (item.salePrice >= product.productInfo.price) {
+    const regularPrice = product.productInfo?.price ?? 0;
+    const stockQty = product.productInfo?.quantity ?? 0;
+    if (item.salePrice >= regularPrice) {
       throw new AppError(httpStatus.BAD_REQUEST, "Campaign sale price must be lower than regular price!");
     }
-    if (item.stockLimit > product.productInfo.quantity) {
+    if (item.stockLimit > stockQty) {
       throw new AppError(httpStatus.BAD_REQUEST, "Campaign stock cannot exceed product stock!");
     }
   }

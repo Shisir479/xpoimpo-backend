@@ -19,11 +19,36 @@ const handleAppError_1 = __importDefault(require("../../errors/handleAppError"))
 const product_const_1 = require("./product.const");
 const product_model_1 = require("./product.model");
 const category_model_1 = require("../category/category.model");
+const shop_model_1 = require("../shop/shop.model");
 // const createProductOnDB = async (payload: TProduct) => {
 //   const result = await ProductModel.create(payload);
 //   return result;
 // };
+const vendorTier_model_1 = require("../vendorTier/vendorTier.model");
 const createProductOnDB = (payload) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a;
+    if (payload.shopId) {
+        const shop = yield shop_model_1.ShopModel.findById(payload.shopId);
+        if (shop) {
+            // Look up dynamic tier definition
+            const tier = yield vendorTier_model_1.VendorTierModel.findOne({ slug: shop.tier || "standard" });
+            const maxAllowed = (tier === null || tier === void 0 ? void 0 : tier.maxProducts) || shop.maxProductsLimit || 10;
+            const maxImagesAllowed = (tier === null || tier === void 0 ? void 0 : tier.maxImagesPerProduct) || shop.maxImagesLimit || 5;
+            const currentProductCount = yield product_model_1.ProductModel.countDocuments({ shopId: payload.shopId });
+            if (currentProductCount >= maxAllowed) {
+                throw new handleAppError_1.default(400, `Product upload limit reached for ${((_a = shop.tier) === null || _a === void 0 ? void 0 : _a.toUpperCase()) || "STANDARD"} tier (Limit: ${maxAllowed} products). Contact admin or upgrade your tier.`);
+            }
+            // Restrict product images according to tier limit
+            const galleryCount = Array.isArray(payload.gallery) ? payload.gallery.length : 0;
+            if (galleryCount > maxImagesAllowed) {
+                throw new handleAppError_1.default(400, `Image upload limit exceeded for your tier (Maximum ${maxImagesAllowed} gallery images allowed).`);
+            }
+            // Check featured product eligibility
+            if (payload.isFeatured && tier && !tier.hasFeaturedProducts) {
+                throw new handleAppError_1.default(400, `Your membership tier (${tier.name}) does not include Featured Product showcase privileges.`);
+            }
+        }
+    }
     if (payload.commission) {
         const { regularValue, retailValue } = payload.commission;
         if (regularValue < 0 || retailValue < 0) {
@@ -55,7 +80,8 @@ const getAllProductFromDB = (query) => __awaiter(void 0, void 0, void 0, functio
     const productQuery = new QueryBuilder_1.default(product_model_1.ProductModel.find()
         .populate("brandAndCategories.brand")
         .populate("brandAndCategories.categories")
-        .populate("brandAndCategories.tags"), query)
+        .populate("brandAndCategories.tags")
+        .populate("shopId", "basicInfo.name logo tier vendorId shopAddress"), query)
         .search(product_const_1.ProductSearchableFields)
         .filter()
         .sort()
@@ -87,7 +113,8 @@ const getProductsByDiscount = (...args_1) => __awaiter(void 0, [...args_1], void
         .sort({ sortOrder: 1, createdAt: -1 })
         .populate("brandAndCategories.brand")
         .populate("brandAndCategories.categories")
-        .populate("brandAndCategories.tags");
+        .populate("brandAndCategories.tags")
+        .populate("shopId", "basicInfo.name logo tier vendorId shopAddress");
     return products;
 });
 const getProductsByCategoryandTag = (category, tag) => __awaiter(void 0, void 0, void 0, function* () {
@@ -152,7 +179,14 @@ const getSingleProductFromDB = (id) => __awaiter(void 0, void 0, void 0, functio
         .populate("brandAndCategories.brand")
         .populate("brandAndCategories.categories")
         .populate("brandAndCategories.tags")
-        .populate("relatedProducts");
+        .populate("shopId", "basicInfo.name logo tier vendorId shopAddress")
+        .populate({
+        path: "relatedProducts",
+        populate: {
+            path: "shopId",
+            select: "basicInfo.name logo tier vendorId shopAddress",
+        },
+    });
     return result;
 });
 const updateProductOnDB = (id, updatedData) => __awaiter(void 0, void 0, void 0, function* () {

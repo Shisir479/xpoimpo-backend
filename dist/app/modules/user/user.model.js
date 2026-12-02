@@ -43,12 +43,7 @@ const userSchema = new mongoose_1.Schema({
     },
     email: {
         type: String,
-        required: [
-            function () {
-                return this.role !== "sr";
-            },
-            "Email is required to create a user!",
-        ],
+        required: [true, "Email is required to create a user!"],
         unique: true,
         sparse: true,
         lowercase: true,
@@ -109,6 +104,22 @@ const userSchema = new mongoose_1.Schema({
     auths: {
         type: [authProviderSchema],
         default: undefined,
+    },
+    buyerCategory: {
+        type: String,
+        default: "",
+    },
+    primaryCategory: {
+        type: String,
+        default: "",
+    },
+    companyName: {
+        type: String,
+        default: "",
+    },
+    designation: {
+        type: String,
+        default: "",
     },
 }, {
     timestamps: true, // Automatically add createdAt and updatedAt fields

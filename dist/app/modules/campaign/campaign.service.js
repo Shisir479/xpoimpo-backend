@@ -42,6 +42,7 @@ const getActiveCampaignsFromDB = () => __awaiter(void 0, void 0, void 0, functio
     }).populate("products.productId", "description productInfo featuredImg");
 });
 const validateProductsAndOverlap = (payload, campaignId) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a, _b, _c, _d;
     const productIds = payload.products.map((item) => item.productId);
     const products = yield product_model_1.ProductModel.find({ _id: { $in: productIds } }).select("_id productInfo.price productInfo.quantity");
     if (products.length !== productIds.length) {
@@ -51,10 +52,12 @@ const validateProductsAndOverlap = (payload, campaignId) => __awaiter(void 0, vo
         const product = products.find((entry) => entry._id.toString() === item.productId.toString());
         if (!product)
             continue;
-        if (item.salePrice >= product.productInfo.price) {
+        const regularPrice = (_b = (_a = product.productInfo) === null || _a === void 0 ? void 0 : _a.price) !== null && _b !== void 0 ? _b : 0;
+        const stockQty = (_d = (_c = product.productInfo) === null || _c === void 0 ? void 0 : _c.quantity) !== null && _d !== void 0 ? _d : 0;
+        if (item.salePrice >= regularPrice) {
             throw new handleAppError_1.default(http_status_1.default.BAD_REQUEST, "Campaign sale price must be lower than regular price!");
         }
-        if (item.stockLimit > product.productInfo.quantity) {
+        if (item.stockLimit > stockQty) {
             throw new handleAppError_1.default(http_status_1.default.BAD_REQUEST, "Campaign stock cannot exceed product stock!");
         }
     }

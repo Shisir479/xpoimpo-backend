@@ -115,7 +115,7 @@ const registerVendor = catchAsync(async (req: Request, res: Response) => {
     basicInfo: {
       name: shopName || `${name}'s Wholesale Hub`,
       slug,
-      description: `${category || "General"} Merchant Shop on RongMaya`,
+      description: `${category || "General"} Merchant Shop on Xpoimpo`,
     },
     shopAddress: {
       country: "Bangladesh",

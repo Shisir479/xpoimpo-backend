@@ -3,13 +3,14 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.UserSearchableFields = exports.userRole = exports.userStatus = exports.possibleGenders = exports.userRoles = void 0;
 exports.userRoles = [
     "customer",
+    "buyer",
     "vendor",
     "vendor-staff",
     "admin",
     "admin-staff",
     "super-admin",
-    "sr",
     "seller",
+    "sr",
 ];
 exports.possibleGenders = ["male", "female", "other"];
 exports.userStatus = ["active", "pending", "blocked"];

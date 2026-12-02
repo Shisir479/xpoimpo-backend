@@ -85,49 +85,109 @@ const externalSchema = new mongoose_1.Schema({
 }, { _id: false } // Prevents creating a separate _id for icon
 );
 const productInfoSchema = new mongoose_1.Schema({
+    sku: {
+        type: String,
+        default: "",
+    },
+    moq: {
+        type: Number,
+        required: [true, "Minimum Order Quantity (MOQ) is required!"],
+        default: 1,
+    },
+    supplyCapacity: {
+        type: String,
+        default: "",
+    },
+    sampleAvailable: {
+        type: Boolean,
+        default: false,
+    },
+    customizationAvailable: {
+        type: Boolean,
+        default: false,
+    },
+    countryOfOrigin: {
+        type: String,
+        default: "",
+    },
+    leadTime: {
+        type: String,
+        default: "",
+    },
+    width: {
+        type: String,
+        default: "",
+    },
+    height: {
+        type: String,
+        default: "",
+    },
+    length: {
+        type: String,
+        default: "",
+    },
+    weight: {
+        type: String,
+        default: "",
+    },
+    packagingDetails: {
+        type: String,
+        default: "",
+    },
+    // B2B Pricing Fields
     price: {
         type: Number,
-        required: [true, "Price is Required!"],
+        default: null,
     },
+    currency: {
+        type: String,
+        enum: ["BDT", "USD"],
+        default: "BDT",
+    },
+    priceUnit: {
+        type: String,
+        default: "Piece",
+    },
+    showPrice: {
+        type: Boolean,
+        default: true,
+    },
+    negotiable: {
+        type: Boolean,
+        default: false,
+    },
+    // Optional legacy e-commerce fields for database backward compatibility
     salePrice: {
         type: Number,
-        required: [true, "Sale price is Required!"],
+        default: 0,
     },
     retailPrice: {
         type: Number,
+        default: 0,
     },
     wholeSalePrice: {
         type: Number,
+        default: 0,
     },
     discount: {
         type: Number,
         default: 0,
-    }, // discount in percentage
+    },
     quantity: {
         type: Number,
-        required: [true, "Quantity is Required!"],
-    },
-    sku: {
-        type: String,
-        required: [true, "sku is Required!"],
-    },
-    width: {
-        type: String,
-    },
-    height: {
-        type: String,
-    },
-    length: {
-        type: String,
+        default: 0,
     },
     isDigital: {
         type: Boolean,
+        default: false,
     },
     digital: {
         type: String,
+        default: "",
     },
     isExternal: {
         type: Boolean,
+        default: false,
     },
     external: externalSchema,
 }, {
@@ -136,6 +196,7 @@ const productInfoSchema = new mongoose_1.Schema({
 const productSchema = new mongoose_1.Schema({
     shopId: {
         type: mongoose_1.Schema.Types.ObjectId,
+        ref: "shop",
     },
     featuredImg: {
         type: String,
@@ -192,11 +253,11 @@ const productSchema = new mongoose_1.Schema({
     variants: [
         {
             attributes: { type: Map, of: String },
-            price: { type: Number },
-            salePrice: { type: Number },
-            quantity: { type: Number },
-            sku: { type: String },
-            image: { type: String },
+            sku: { type: String, default: "" },
+            image: { type: String, default: "" },
+            price: { type: Number, default: 0 },
+            salePrice: { type: Number, default: 0 },
+            quantity: { type: Number, default: 0 },
         },
     ],
     productHighlights: {

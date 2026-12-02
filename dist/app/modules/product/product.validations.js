@@ -64,24 +64,34 @@ const commissionZodSchema = zod_1.z.object({
         .default(0),
     allowManualOverride: zod_1.z.boolean().optional().default(false),
 });
-// productInfo validation
+// productInfo validation for B2B Marketplace
 const productInfoZodSchema = zod_1.z.object({
-    price: zod_1.z.number({
-        error: () => "Price is required!",
-    }),
-    salePrice: zod_1.z.number({
-        error: () => "Sale price is required!",
-    }),
-    retailPrice: zod_1.z.number().optional(),
-    wholeSalePrice: zod_1.z.number().optional(),
-    discount: zod_1.z.number().optional(),
-    quantity: zod_1.z.number({
-        error: () => "Quantity is required!",
-    }),
     sku: zod_1.z.string().optional(),
+    moq: zod_1.z.number({
+        error: () => "Minimum Order Quantity (MOQ) is required!",
+    }).min(1, "MOQ must be at least 1"),
+    supplyCapacity: zod_1.z.string().optional(),
+    sampleAvailable: zod_1.z.boolean().optional(),
+    customizationAvailable: zod_1.z.boolean().optional(),
+    countryOfOrigin: zod_1.z.string().optional(),
+    leadTime: zod_1.z.string().optional(),
     width: zod_1.z.string().optional(),
     height: zod_1.z.string().optional(),
     length: zod_1.z.string().optional(),
+    weight: zod_1.z.string().optional(),
+    packagingDetails: zod_1.z.string().optional(),
+    // B2B Pricing Fields
+    price: zod_1.z.number().optional().nullable(),
+    currency: zod_1.z.enum(["BDT", "USD"]).optional().default("BDT"),
+    priceUnit: zod_1.z.string().optional().default("Piece"),
+    showPrice: zod_1.z.boolean().optional().default(true),
+    negotiable: zod_1.z.boolean().optional().default(false),
+    // Optional legacy e-commerce fields
+    salePrice: zod_1.z.number().optional().default(0),
+    retailPrice: zod_1.z.number().optional(),
+    wholeSalePrice: zod_1.z.number().optional(),
+    discount: zod_1.z.number().optional(),
+    quantity: zod_1.z.number().optional().default(0),
     isDigital: zod_1.z.boolean().optional(),
     digital: zod_1.z.string().optional(),
     isExternal: zod_1.z.boolean().optional(),
@@ -93,11 +103,11 @@ const attributeZodSchema = zod_1.z.object({
 });
 const variantInfoZodSchema = zod_1.z.object({
     attributes: zod_1.z.record(zod_1.z.string(), zod_1.z.string()),
-    price: zod_1.z.number(),
-    salePrice: zod_1.z.number(),
-    quantity: zod_1.z.number(),
     sku: zod_1.z.string().optional(),
     image: zod_1.z.string().optional(),
+    price: zod_1.z.number().optional().default(0),
+    salePrice: zod_1.z.number().optional().default(0),
+    quantity: zod_1.z.number().optional().default(0),
 });
 // Main Product Validation
 exports.createProductZodSchema = zod_1.z.object({

@@ -1,12 +1,12 @@
 import { z } from "zod";
 
 const createVendorTierZodSchema = z.object({
-  name: z.string({ required_error: "Tier name is required" }).min(2),
+  name: z.string({ error: "Tier name is required" }).min(2),
   slug: z.string().optional(),
   description: z.string().optional(),
-  price: z.number({ required_error: "Price is required" }).min(0),
+  price: z.number({ error: "Price is required" }).min(0),
   currency: z.enum(["BDT", "USD"]).default("BDT"),
-  maxProducts: z.number({ required_error: "Max products is required" }).min(1),
+  maxProducts: z.number({ error: "Max products is required" }).min(1),
   maxImagesPerProduct: z.number().min(1).default(5),
   features: z.array(z.string()).default([]),
   hasFeaturedShop: z.boolean().default(false),

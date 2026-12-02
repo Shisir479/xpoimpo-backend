@@ -307,11 +307,56 @@ const getB2BDashboardSummary = async (query: { startDate?: string; endDate?: str
   };
 };
 
+const getUserDashboardStats = async (email: string) => {
+  if (!email) {
+    return {
+      totalRfqs: 0,
+      openRfqs: 0,
+      totalQuotesReceived: 0,
+      recentRfqs: [],
+    };
+  }
+
+  const user = await UserModel.findOne({ email }).lean();
+  if (!user) {
+    return {
+      totalRfqs: 0,
+      openRfqs: 0,
+      totalQuotesReceived: 0,
+      recentRfqs: [],
+    };
+  }
+
+  const rfqs = await RFQModel.find({ buyerId: user._id })
+    .sort({ createdAt: -1 })
+    .lean();
+  const totalRfqs = rfqs.length;
+  const openRfqs = rfqs.filter((r) => r.status === "open").length;
+  const totalQuotesReceived = rfqs.reduce(
+    (sum, r) => sum + (r.proposalsCount || 0),
+    0
+  );
+
+  return {
+    user: {
+      _id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    },
+    totalRfqs,
+    openRfqs,
+    totalQuotesReceived,
+    recentRfqs: rfqs.slice(0, 5),
+  };
+};
+
 export const dashboardService = {
   createDashboard,
   getAllDashboards,
   getDashboardById,
   updateDashboard,
   deleteDashboard,
+  getUserDashboardStats,
   getB2BDashboardSummary,
 };

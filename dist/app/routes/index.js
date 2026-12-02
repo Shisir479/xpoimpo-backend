@@ -32,6 +32,10 @@ const user_routes_1 = require("../modules/user/user.routes");
 const vendor_route_1 = require("../modules/vendor/vendor.route");
 const withdrawals_routes_1 = require("./../modules/withdrawals/withdrawals.routes");
 const steadfast_routes_1 = require("../modules/courier/steadfast.routes");
+const rfq_route_1 = require("../modules/rfq/rfq.route");
+const lead_route_1 = require("../modules/lead/lead.route");
+const subscription_route_1 = require("../modules/subscription/subscription.route");
+const vendorTier_route_1 = require("../modules/vendorTier/vendorTier.route");
 const router = express_1.default.Router();
 const moduleRoutes = [
     {
@@ -145,6 +149,22 @@ const moduleRoutes = [
     {
         path: "/steadfast",
         route: steadfast_routes_1.steadfastRoutes,
+    },
+    {
+        path: "/rfq",
+        route: rfq_route_1.RFQRoutes,
+    },
+    {
+        path: "/leads",
+        route: lead_route_1.LeadRoutes,
+    },
+    {
+        path: "/subscription",
+        route: subscription_route_1.SubscriptionRoutes,
+    },
+    {
+        path: "/vendor-tiers",
+        route: vendorTier_route_1.VendorTierRoutes,
     },
 ];
 moduleRoutes.forEach((route) => router.use(route === null || route === void 0 ? void 0 : route.path, route === null || route === void 0 ? void 0 : route.route));

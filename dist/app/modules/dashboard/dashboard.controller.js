@@ -77,6 +77,15 @@ const getUserDashboardStats = (0, catchAsync_1.default)((req, res) => __awaiter(
         data: result,
     });
 }));
+const getB2BDashboardSummary = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const result = yield dashboard_service_1.dashboardService.getB2BDashboardSummary(req.query);
+    (0, sendResponse_1.default)(res, {
+        statusCode: http_status_1.default.OK,
+        success: true,
+        message: "B2B Dashboard statistics fetched successfully",
+        data: result,
+    });
+}));
 exports.dashboardControllers = {
     createDashboard,
     getAllDashboards,
@@ -84,4 +93,5 @@ exports.dashboardControllers = {
     updateDashboard,
     deleteDashboard,
     getUserDashboardStats,
+    getB2BDashboardSummary,
 };

@@ -223,6 +223,7 @@ const productSchema = new Schema<TProduct>(
   {
     shopId: {
       type: Schema.Types.ObjectId,
+      ref: "shop",
     },
     featuredImg: {
       type: String,

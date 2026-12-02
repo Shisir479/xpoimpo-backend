@@ -20,9 +20,16 @@ const validateRequest_1 = __importDefault(require("../../middlewares/validateReq
 const user_const_1 = require("../user/user.const");
 const auth_controller_1 = require("./auth.controller");
 const auth_validations_1 = require("./auth.validations");
+const b2bAuth_controller_1 = require("./b2bAuth.controller");
+const multer_config_1 = require("../../config/multer.config");
 const router = express_1.default.Router();
 // Individual routes
 router.post("/register", (0, validateRequest_1.default)(auth_validations_1.AuthValidations.registerUser), auth_controller_1.AuthController.registerUser);
+// B2B Specific Registrations
+router.post("/register-buyer", b2bAuth_controller_1.B2BAuthControllers.registerBuyer);
+router.post("/register-vendor", multer_config_1.multerUpload.single("logo"), b2bAuth_controller_1.B2BAuthControllers.registerVendor);
+// Admin Data Export (Excel / CSV / Word compatible)
+router.get("/export-users", (0, checkAuth_1.checkAuth)("admin", "super-admin"), b2bAuth_controller_1.B2BAuthControllers.exportUsersData);
 router.post("/login", (0, validateRequest_1.default)(auth_validations_1.AuthValidations.loginUser), auth_controller_1.AuthController.loginUser);
 router.post("/logout/:id", auth_controller_1.AuthController.logOutUser);
 router.post("/impersonate", (0, checkAuth_1.checkAuth)("admin", "super-admin"), auth_controller_1.AuthController.impersonateUser);

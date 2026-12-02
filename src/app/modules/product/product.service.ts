@@ -87,7 +87,8 @@ const getAllProductFromDB = async (query: Record<string, unknown>) => {
     ProductModel.find()
       .populate("brandAndCategories.brand")
       .populate("brandAndCategories.categories")
-      .populate("brandAndCategories.tags"),
+      .populate("brandAndCategories.tags")
+      .populate("shopId", "basicInfo.name logo tier vendorId shopAddress"),
     query
   )
     .search(ProductSearchableFields)
@@ -123,7 +124,8 @@ const getProductsByDiscount = async (discount: number = 0) => {
     .sort({ sortOrder: 1, createdAt: -1 })
     .populate("brandAndCategories.brand")
     .populate("brandAndCategories.categories")
-    .populate("brandAndCategories.tags");
+    .populate("brandAndCategories.tags")
+    .populate("shopId", "basicInfo.name logo tier vendorId shopAddress");
 
   return products;
 };
@@ -198,7 +200,14 @@ const getSingleProductFromDB = async (id: string) => {
     .populate("brandAndCategories.brand")
     .populate("brandAndCategories.categories")
     .populate("brandAndCategories.tags")
-    .populate("relatedProducts");
+    .populate("shopId", "basicInfo.name logo tier vendorId shopAddress")
+    .populate({
+      path: "relatedProducts",
+      populate: {
+        path: "shopId",
+        select: "basicInfo.name logo tier vendorId shopAddress",
+      },
+    });
   return result;
 };
 
