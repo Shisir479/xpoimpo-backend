@@ -34,6 +34,7 @@ app.use(cors({
     "https://www.admin.milkomart.com",
     "https://milko-admin-panel-blond.vercel.app",
     "https://milko-home-one.vercel.app",
+    "https://xpoimpo-website.vercel.app"
 
   ],
   credentials: true
