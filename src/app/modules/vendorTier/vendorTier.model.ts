@@ -81,6 +81,18 @@ const vendorTierSchema = new Schema<TVendorTier>(
       type: Boolean,
       default: false,
     },
+    canViewRfqBuyerInfo: {
+      type: Boolean,
+      default: true,
+    },
+    canSubmitRfqQuotation: {
+      type: Boolean,
+      default: true,
+    },
+    canSubmitProductQuotation: {
+      type: Boolean,
+      default: true,
+    },
     badgeIcon: {
       type: String,
       default: "⭐",

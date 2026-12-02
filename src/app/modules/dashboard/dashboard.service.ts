@@ -65,12 +65,9 @@ const deleteDashboard = async (id: string) => {
 };
 
 import { UserModel } from "../user/user.model";
-import { OrderModel } from "../order/order.model";
-import { CustomerModel } from "../customer/customer.model";
 import { ProductModel } from "../product/product.model";
 import { ShopModel } from "../shop/shop.model";
 import { RFQModel } from "../rfq/rfq.model";
-import AppError from "../../errors/handleAppError";
 
 const getB2BDashboardSummary = async (query: { startDate?: string; endDate?: string }) => {
   const { startDate, endDate } = query;
@@ -128,7 +125,7 @@ const getB2BDashboardSummary = async (query: { startDate?: string; endDate?: str
   // 3. BUYER STATISTICS
   const totalBuyers = await UserModel.countDocuments({
     ...dateFilter,
-    role: "customer",
+    role: { $in: ["buyer", "customer"] },
   });
 
   // 4. INQUIRY (RFQ) STATISTICS

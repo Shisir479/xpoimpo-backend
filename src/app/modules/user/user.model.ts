@@ -105,6 +105,10 @@ const userSchema = new Schema<TUser>(
       type: String,
       default: "",
     },
+    primaryCategory: {
+      type: String,
+      default: "",
+    },
     companyName: {
       type: String,
       default: "",

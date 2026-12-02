@@ -4,6 +4,7 @@ import sendResponse from "../../utils/sendResponse";
 import httpStatus from "http-status";
 import { RFQModel } from "./rfq.model";
 import { ShopModel } from "../shop/shop.model";
+import { VendorTierModel } from "../vendorTier/vendorTier.model";
 import AppError from "../../errors/handleAppError";
 
 // Create RFQ / Timeline Post (by B2B Buyer or Customer)
@@ -27,13 +28,14 @@ const createRFQ = catchAsync(async (req: Request, res: Response) => {
 const getTimelinePosts = catchAsync(async (req: Request, res: Response) => {
   const user = req.user as any;
   
+  let hideBuyerInfo = false;
   if (user?.role === "vendor") {
-    const shop = await ShopModel.findOne({ vendorId: user._id });
-    if (!shop || (shop.tier !== "platinum" && shop.tier !== "gold")) {
-      throw new AppError(
-        httpStatus.FORBIDDEN,
-        "Exclusive Feature: Timeline inquiry access is available for Gold and Platinum merchants only. Please upgrade your plan."
-      );
+    const shop = await ShopModel.findOne({ vendorId: user._id || user.userId });
+    if (shop?.tier) {
+      const tierDoc = await VendorTierModel.findOne({ slug: shop.tier });
+      if (tierDoc && tierDoc.canViewRfqBuyerInfo === false) {
+        hideBuyerInfo = true;
+      }
     }
   }
 
@@ -49,13 +51,26 @@ const getTimelinePosts = catchAsync(async (req: Request, res: Response) => {
 
   const result = await RFQModel.find(query)
     .populate("buyerId", "name email contactNo companyName buyerCategory image")
-    .sort("-createdAt");
+    .sort("-createdAt")
+    .lean();
+
+  const finalData = hideBuyerInfo
+    ? result.map((item: any) => ({
+        ...item,
+        buyerId: {
+          name: "Verified Buyer (Upgrade Tier to View)",
+          email: "Hidden",
+          contactNo: "Hidden",
+          companyName: "Hidden",
+        },
+      }))
+    : result;
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
     message: "Timeline inquiries fetched successfully",
-    data: result,
+    data: finalData,
   });
 });
 
@@ -95,7 +110,17 @@ const submitQuotation = catchAsync(async (req: Request, res: Response) => {
     createdAt: new Date(),
   };
 
-  rfq.proposals.push(proposal);
+  const existingIdx = rfq.proposals.findIndex(
+    (p: any) => String(p.vendorId) === String(vendorId)
+  );
+  if (existingIdx >= 0) {
+    rfq.proposals[existingIdx] = {
+      ...rfq.proposals[existingIdx],
+      ...proposal,
+    };
+  } else {
+    rfq.proposals.push(proposal);
+  }
   rfq.proposalsCount = rfq.proposals.length;
   await rfq.save();
 

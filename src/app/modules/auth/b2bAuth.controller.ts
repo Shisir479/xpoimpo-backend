@@ -24,7 +24,7 @@ const registerBuyer = catchAsync(async (req: Request, res: Response) => {
     email,
     password,
     contactNo,
-    role: "customer",
+    role: "buyer",
     companyName,
     buyerCategory,
     designation: designation || "",

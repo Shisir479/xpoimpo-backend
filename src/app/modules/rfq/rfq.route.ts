@@ -11,6 +11,9 @@ router.get(
     try {
       const { RFQModel } = await import("./rfq.model");
       let filter: any = {};
+      let hideBuyerInfo = false;
+      let canSubmitQuotation = true;
+      let canSubmitProductQuotation = true;
       const authHeader = req.headers.authorization;
       if (authHeader && authHeader.startsWith("Bearer ")) {
         try {
@@ -21,7 +24,7 @@ router.get(
             config.jwt_access_secret as string
           );
           const uid = decoded?._id || decoded?.userId;
-          if (decoded?.role === "customer" && uid) {
+          if ((decoded?.role === "buyer" || decoded?.role === "customer") && uid) {
             filter = { buyerId: uid };
           } else if (decoded?.role === "vendor" && uid) {
             const { ShopModel } = await import("../shop/shop.model");
@@ -32,8 +35,22 @@ router.get(
                   { targetShopId: { $exists: false } },
                   { targetShopId: null },
                   { targetShopId: shop._id },
+                  { buyerId: uid },
                 ],
               };
+              if ((shop as any).tier) {
+                const { VendorTierModel } = await import("../vendorTier/vendorTier.model");
+                const tierDoc = await VendorTierModel.findOne({ slug: (shop as any).tier }).lean();
+                if (tierDoc && (tierDoc as any).canViewRfqBuyerInfo === false) {
+                  hideBuyerInfo = true;
+                }
+                if (tierDoc && (tierDoc as any).canSubmitRfqQuotation === false) {
+                  canSubmitQuotation = false;
+                }
+                if (tierDoc && (tierDoc as any).canSubmitProductQuotation === false) {
+                  canSubmitProductQuotation = false;
+                }
+              }
             }
           }
         } catch {
@@ -42,13 +59,31 @@ router.get(
       }
       const list = await RFQModel.find(filter)
         .sort({ createdAt: -1 })
-        .populate("buyerId", "name email companyName contactNo")
+        .populate("buyerId", "name email companyName contactNo role")
         .populate("proposals.vendorId", "name email contactNo")
-        .populate("proposals.shopId", "basicInfo.name shopSetting.contactNo");
+        .populate("proposals.shopId", "basicInfo.name shopSetting.contactNo")
+        .lean();
+
+      const finalData = list.map((item: any) => ({
+        ...item,
+        canSubmitQuotation,
+        canSubmitProductQuotation,
+        ...(hideBuyerInfo
+          ? {
+              buyerId: {
+                name: "Verified Buyer (Upgrade Tier to View)",
+                email: "Hidden",
+                contactNo: "Hidden",
+                companyName: "Hidden",
+              },
+            }
+          : {}),
+      }));
+
       res.status(200).json({
         success: true,
         message: "RFQs fetched successfully",
-        data: list,
+        data: finalData,
       });
     } catch (err) {
       next(err);

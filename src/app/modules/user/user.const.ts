@@ -1,5 +1,6 @@
 export const userRoles = [
   "customer",
+  "buyer",
   "vendor",
   "vendor-staff",
   "admin",

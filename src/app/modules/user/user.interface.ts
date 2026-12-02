@@ -51,6 +51,7 @@ export type TUser = {
   cardInfo?: null;
   auths: IAuthProvider[];
   buyerCategory?: string;
+  primaryCategory?: string;
   companyName?: string;
   designation?: string;
 };
