@@ -271,6 +271,23 @@ const getB2BDashboardSummary = async (query: { startDate?: string; endDate?: str
     featuredImg: prod.featuredImg || "",
   }));
 
+  // Tier breakdown (Qty & Value) filtered by dateFilter
+  const allTiersList = await VendorTierModel.find().lean();
+  const tierPriceMap: Record<string, number> = {};
+  allTiersList.forEach((t: any) => {
+    if (t.slug) tierPriceMap[String(t.slug).toLowerCase()] = Number(t.price || 0);
+  });
+
+  const shopsByTier = await ShopModel.aggregate([
+    { $match: dateFilter },
+    { $group: { _id: { $toLower: { $ifNull: ["$tier", "silver"] } }, count: { $sum: 1 } } },
+  ]);
+  const tierQty: Record<string, number> = { silver: 0, gold: 0, platinum: 0 };
+  shopsByTier.forEach((s: any) => {
+    const k = String(s._id || "silver").toLowerCase();
+    tierQty[k] = (tierQty[k] || 0) + Number(s.count || 0);
+  });
+
   return {
     products: {
       total: totalProducts,
@@ -284,6 +301,16 @@ const getB2BDashboardSummary = async (query: { startDate?: string; endDate?: str
       active: activeShops,
       totalTiers: tiersCount,
       activeTiers: activeTiersCount,
+      tierQty: {
+        silver: tierQty.silver || 0,
+        gold: tierQty.gold || 0,
+        platinum: tierQty.platinum || 0,
+      },
+      tierValue: {
+        silver: (tierQty.silver || 0) * (tierPriceMap.silver || 0),
+        gold: (tierQty.gold || 0) * (tierPriceMap.gold || 0),
+        platinum: (tierQty.platinum || 0) * (tierPriceMap.platinum || 0),
+      },
     },
     buyers: {
       total: totalBuyers,

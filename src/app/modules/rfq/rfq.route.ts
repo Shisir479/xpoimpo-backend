@@ -71,10 +71,10 @@ router.get(
         ...(hideBuyerInfo
           ? {
               buyerId: {
-                name: "Verified Buyer (Upgrade Tier to View)",
+                name: item.buyerId?.name || "Verified Buyer",
                 email: "Hidden",
                 contactNo: "Hidden",
-                companyName: "Hidden",
+                companyName: item.buyerId?.companyName || "Hidden",
               },
             }
           : {}),
