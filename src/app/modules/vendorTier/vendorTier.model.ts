@@ -7,6 +7,7 @@ export type TVendorTier = {
   description: string;
   price: number; // One-time registration fee
   currency: string; // e.g., "BDT", "USD"
+  durationMonths?: number; // Membership duration in months
   maxProducts: number; // Maximum product listings allowed
   maxImagesPerProduct: number; // Maximum gallery images per product
   features: string[]; // List of feature bullet points
@@ -15,6 +16,10 @@ export type TVendorTier = {
   hasBusinessAnalytics: boolean; // Access to detailed inquiry analytics
   hasPriorityListing: boolean; // Priority ranking in search/catalog
   canViewRfqBuyerInfo?: boolean; // Can view buyer contact details on RFQs
+  canViewRfqBuyerName?: boolean;
+  canViewRfqBuyerPhone?: boolean;
+  canViewRfqBuyerEmail?: boolean;
+  canViewRfqBuyerLocation?: boolean;
   canSubmitRfqQuotation?: boolean; // Can submit quotations on general RFQs
   canSubmitProductQuotation?: boolean; // Can submit quotations on product inquiries
   badgeIcon?: string; // Optional icon identifier or emoji
@@ -53,6 +58,11 @@ const vendorTierSchema = new Schema<TVendorTier>(
       default: "BDT",
       enum: ["BDT", "USD"],
     },
+    durationMonths: {
+      type: Number,
+      default: 12,
+      min: 1,
+    },
     maxProducts: {
       type: Number,
       required: [true, "Maximum product limit is required"],
@@ -85,6 +95,22 @@ const vendorTierSchema = new Schema<TVendorTier>(
       default: false,
     },
     canViewRfqBuyerInfo: {
+      type: Boolean,
+      default: true,
+    },
+    canViewRfqBuyerName: {
+      type: Boolean,
+      default: true,
+    },
+    canViewRfqBuyerPhone: {
+      type: Boolean,
+      default: true,
+    },
+    canViewRfqBuyerEmail: {
+      type: Boolean,
+      default: true,
+    },
+    canViewRfqBuyerLocation: {
       type: Boolean,
       default: true,
     },

@@ -230,6 +230,22 @@ const getB2BDashboardSummary = (query) => __awaiter(void 0, void 0, void 0, func
             featuredImg: prod.featuredImg || "",
         });
     });
+    // Tier breakdown (Qty & Value) filtered by dateFilter
+    const allTiersList = yield VendorTierModel.find().lean();
+    const tierPriceMap = {};
+    allTiersList.forEach((t) => {
+        if (t.slug)
+            tierPriceMap[String(t.slug).toLowerCase()] = Number(t.price || 0);
+    });
+    const shopsByTier = yield shop_model_1.ShopModel.aggregate([
+        { $match: dateFilter },
+        { $group: { _id: { $toLower: { $ifNull: ["$tier", "silver"] } }, count: { $sum: 1 } } },
+    ]);
+    const tierQty = { silver: 0, gold: 0, platinum: 0 };
+    shopsByTier.forEach((s) => {
+        const k = String(s._id || "silver").toLowerCase();
+        tierQty[k] = (tierQty[k] || 0) + Number(s.count || 0);
+    });
     return {
         products: {
             total: totalProducts,
@@ -243,6 +259,16 @@ const getB2BDashboardSummary = (query) => __awaiter(void 0, void 0, void 0, func
             active: activeShops,
             totalTiers: tiersCount,
             activeTiers: activeTiersCount,
+            tierQty: {
+                silver: tierQty.silver || 0,
+                gold: tierQty.gold || 0,
+                platinum: tierQty.platinum || 0,
+            },
+            tierValue: {
+                silver: (tierQty.silver || 0) * (tierPriceMap.silver || 0),
+                gold: (tierQty.gold || 0) * (tierPriceMap.gold || 0),
+                platinum: (tierQty.platinum || 0) * (tierPriceMap.platinum || 0),
+            },
         },
         buyers: {
             total: totalBuyers,

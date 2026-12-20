@@ -30,6 +30,11 @@ const vendorTierSchema = new mongoose_1.Schema({
         default: "BDT",
         enum: ["BDT", "USD"],
     },
+    durationMonths: {
+        type: Number,
+        default: 12,
+        min: 1,
+    },
     maxProducts: {
         type: Number,
         required: [true, "Maximum product limit is required"],
@@ -62,6 +67,22 @@ const vendorTierSchema = new mongoose_1.Schema({
         default: false,
     },
     canViewRfqBuyerInfo: {
+        type: Boolean,
+        default: true,
+    },
+    canViewRfqBuyerName: {
+        type: Boolean,
+        default: true,
+    },
+    canViewRfqBuyerPhone: {
+        type: Boolean,
+        default: true,
+    },
+    canViewRfqBuyerEmail: {
+        type: Boolean,
+        default: true,
+    },
+    canViewRfqBuyerLocation: {
         type: Boolean,
         default: true,
     },

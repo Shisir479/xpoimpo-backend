@@ -56,6 +56,10 @@ router.get("/", (req, res, next) => __awaiter(void 0, void 0, void 0, function* 
         const { RFQModel } = yield Promise.resolve().then(() => __importStar(require("./rfq.model")));
         let filter = {};
         let hideBuyerInfo = false;
+        let hideBuyerName = false;
+        let hideBuyerPhone = false;
+        let hideBuyerEmail = false;
+        let hideBuyerLocation = false;
         let canSubmitQuotation = true;
         let canSubmitProductQuotation = true;
         const authHeader = req.headers.authorization;
@@ -86,6 +90,18 @@ router.get("/", (req, res, next) => __awaiter(void 0, void 0, void 0, function* 
                             if (tierDoc && tierDoc.canViewRfqBuyerInfo === false) {
                                 hideBuyerInfo = true;
                             }
+                            if (tierDoc && tierDoc.canViewRfqBuyerName === false) {
+                                hideBuyerName = true;
+                            }
+                            if (tierDoc && tierDoc.canViewRfqBuyerPhone === false) {
+                                hideBuyerPhone = true;
+                            }
+                            if (tierDoc && tierDoc.canViewRfqBuyerEmail === false) {
+                                hideBuyerEmail = true;
+                            }
+                            if (tierDoc && tierDoc.canViewRfqBuyerLocation === false) {
+                                hideBuyerLocation = true;
+                            }
                             if (tierDoc && tierDoc.canSubmitRfqQuotation === false) {
                                 canSubmitQuotation = false;
                             }
@@ -106,15 +122,14 @@ router.get("/", (req, res, next) => __awaiter(void 0, void 0, void 0, function* 
             .populate("proposals.vendorId", "name email contactNo")
             .populate("proposals.shopId", "basicInfo.name shopSetting.contactNo")
             .lean();
-        const finalData = list.map((item) => (Object.assign(Object.assign(Object.assign({}, item), { canSubmitQuotation,
-            canSubmitProductQuotation }), (hideBuyerInfo
+        const finalData = list.map((item) => (Object.assign(Object.assign(Object.assign(Object.assign({}, item), { canSubmitQuotation,
+            canSubmitProductQuotation }), (hideBuyerLocation ? { deliveryLocation: "Hidden" } : {})), (item.buyerId
             ? {
-                buyerId: {
-                    name: "Verified Buyer (Upgrade Tier to View)",
-                    email: "Hidden",
-                    contactNo: "Hidden",
-                    companyName: "Hidden",
-                },
+                buyerId: Object.assign(Object.assign({}, item.buyerId), { name: hideBuyerName ? "Hidden" : item.buyerId.name, contactNo: hideBuyerInfo || hideBuyerPhone
+                        ? "Hidden"
+                        : item.buyerId.contactNo, email: hideBuyerInfo || hideBuyerEmail
+                        ? "Hidden"
+                        : item.buyerId.email, companyName: hideBuyerInfo ? "Hidden" : item.buyerId.companyName }),
             }
             : {}))));
         res.status(200).json({

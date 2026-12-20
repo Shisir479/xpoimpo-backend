@@ -12,6 +12,10 @@ router.get(
       const { RFQModel } = await import("./rfq.model");
       let filter: any = {};
       let hideBuyerInfo = false;
+      let hideBuyerName = false;
+      let hideBuyerPhone = false;
+      let hideBuyerEmail = false;
+      let hideBuyerLocation = false;
       let canSubmitQuotation = true;
       let canSubmitProductQuotation = true;
       const authHeader = req.headers.authorization;
@@ -44,6 +48,18 @@ router.get(
                 if (tierDoc && (tierDoc as any).canViewRfqBuyerInfo === false) {
                   hideBuyerInfo = true;
                 }
+                if (tierDoc && (tierDoc as any).canViewRfqBuyerName === false) {
+                  hideBuyerName = true;
+                }
+                if (tierDoc && (tierDoc as any).canViewRfqBuyerPhone === false) {
+                  hideBuyerPhone = true;
+                }
+                if (tierDoc && (tierDoc as any).canViewRfqBuyerEmail === false) {
+                  hideBuyerEmail = true;
+                }
+                if (tierDoc && (tierDoc as any).canViewRfqBuyerLocation === false) {
+                  hideBuyerLocation = true;
+                }
                 if (tierDoc && (tierDoc as any).canSubmitRfqQuotation === false) {
                   canSubmitQuotation = false;
                 }
@@ -68,13 +84,21 @@ router.get(
         ...item,
         canSubmitQuotation,
         canSubmitProductQuotation,
-        ...(hideBuyerInfo
+        ...(hideBuyerLocation ? { deliveryLocation: "Hidden" } : {}),
+        ...(item.buyerId
           ? {
               buyerId: {
-                name: item.buyerId?.name || "Verified Buyer",
-                email: "Hidden",
-                contactNo: "Hidden",
-                companyName: item.buyerId?.companyName || "Hidden",
+                ...item.buyerId,
+                name: hideBuyerName ? "Hidden" : item.buyerId.name,
+                contactNo:
+                  hideBuyerInfo || hideBuyerPhone
+                    ? "Hidden"
+                    : item.buyerId.contactNo,
+                email:
+                  hideBuyerInfo || hideBuyerEmail
+                    ? "Hidden"
+                    : item.buyerId.email,
+                companyName: hideBuyerInfo ? "Hidden" : item.buyerId.companyName,
               },
             }
           : {}),
