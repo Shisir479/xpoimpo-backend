@@ -68,7 +68,13 @@ const registerVendor = catchAsync(async (req: Request, res: Response) => {
     logoUrl,
   } = body;
 
-  const uploadedLogo = (req.file as any)?.path || logoUrl || "https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=400&auto=format&fit=crop";
+  const files = req.files as Record<string, Express.Multer.File[]> | undefined;
+  const uploadedLogo =
+    files?.logo?.[0]?.path ||
+    (req.file as any)?.path ||
+    logoUrl ||
+    "https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=400&auto=format&fit=crop";
+  const uploadedCover = files?.coverImage?.[0]?.path || "";
 
   const existing = await UserModel.findOne({
     $or: [{ email }, { contactNo }],
@@ -112,6 +118,7 @@ const registerVendor = catchAsync(async (req: Request, res: Response) => {
   const shop = await ShopModel.create({
     vendorId: vendor._id,
     logo: uploadedLogo,
+    coverImage: uploadedCover,
     basicInfo: {
       name: shopName || `${name}'s Wholesale Hub`,
       slug,

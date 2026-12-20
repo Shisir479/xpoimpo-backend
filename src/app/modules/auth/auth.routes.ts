@@ -21,7 +21,14 @@ router.post(
 
 // B2B Specific Registrations
 router.post("/register-buyer", B2BAuthControllers.registerBuyer);
-router.post("/register-vendor", multerUpload.single("logo"), B2BAuthControllers.registerVendor);
+router.post(
+  "/register-vendor",
+  multerUpload.fields([
+    { name: "logo", maxCount: 1 },
+    { name: "coverImage", maxCount: 1 },
+  ]),
+  B2BAuthControllers.registerVendor
+);
 
 // Admin Data Export (Excel / CSV / Word compatible)
 router.get("/export-users", checkAuth("admin", "super-admin"), B2BAuthControllers.exportUsersData);
