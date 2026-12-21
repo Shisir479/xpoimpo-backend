@@ -76,7 +76,7 @@ router.get(
       }
       const list = await RFQModel.find(filter)
         .sort({ createdAt: -1 })
-        .populate("buyerId", "name email companyName contactNo role country countryCode countryFlag address")
+        .populate("buyerId", "name email companyName contactNo role country countryCode countryFlag address image")
         .populate("proposals.vendorId", "name email contactNo")
         .populate("proposals.shopId", "basicInfo.name shopSetting.contactNo")
         .lean();

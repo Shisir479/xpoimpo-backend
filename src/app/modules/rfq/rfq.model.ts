@@ -23,6 +23,7 @@ export type TRFQ = {
   targetPrice?: number;
   images?: string[];
   deliveryLocation?: string;
+  packaging?: string;
   buyerCountry?: string;
   buyerCountryCode?: string;
   buyerCountryFlag?: string;
@@ -84,6 +85,10 @@ const rfqSchema = new Schema<TRFQ>(
     },
     deliveryLocation: {
       type: String,
+    },
+    packaging: {
+      type: String,
+      default: "",
     },
     buyerCountry: {
       type: String,

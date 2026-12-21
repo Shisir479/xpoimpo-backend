@@ -9,6 +9,8 @@ router.get("/", vendorControllers.getAllVendor);
 
 router.get("/:id", vendorControllers.getSingleVendor);
 
+router.delete("/:id", vendorControllers.deleteVendor);
+
 router.post(
   "/create-vendor",
   validateRequest(createVendorZodSchema),

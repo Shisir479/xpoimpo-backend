@@ -38,8 +38,21 @@ const createVendor = catchAsync(async (req, res) => {
   });
 });
 
+const deleteVendor = catchAsync(async (req, res) => {
+  const { id } = req.params;
+  const result = await vendorServices.deleteVendorFromDB(id);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Vendor deleted successfully!",
+    data: result,
+  });
+});
+
 export const vendorControllers = {
   createVendor,
   getSingleVendor,
   getAllVendor,
+  deleteVendor,
 };
