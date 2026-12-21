@@ -13,6 +13,12 @@ const registerUser = z.object({
   contactNo: z.string().optional(),
   role: z.string().optional(),
   address: z.any().optional(),
+  companyName: z.string().optional(),
+  buyerCategory: z.string().optional(),
+  designation: z.string().optional(),
+  country: z.string().optional(),
+  countryCode: z.string().optional(),
+  countryFlag: z.string().optional(),
   password: z
     .string()
     .min(6, "Password must be at least 6 characters long!")
@@ -25,6 +31,16 @@ const registerUser = z.object({
 }, {
   message: "Email is required for non-SR users",
   path: ["email"]
+}).refine(data => {
+  if (data.role === "buyer") {
+    const hasCountry = Boolean(data.country?.trim() || data.address?.country?.trim());
+    const hasFlag = Boolean(data.countryFlag?.trim() || data.countryCode?.trim());
+    return hasCountry && hasFlag;
+  }
+  return true;
+}, {
+  message: "Buyer country name and country flag are required",
+  path: ["country"]
 });
 
 const loginUser = z.object({

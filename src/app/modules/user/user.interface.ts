@@ -2,6 +2,7 @@ import { userRole } from "./user.const";
 
 type TUserRoles =
   | "customer"
+  | "buyer"
   | "vendor"
   | "seller"
   | "vendor-staff"
@@ -54,6 +55,9 @@ export type TUser = {
   primaryCategory?: string;
   companyName?: string;
   designation?: string;
+  country?: string;
+  countryCode?: string;
+  countryFlag?: string;
 };
 
 export type TUserRole = keyof typeof userRole;

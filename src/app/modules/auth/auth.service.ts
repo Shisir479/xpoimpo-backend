@@ -48,6 +48,20 @@ const registerUserOnDB = async (payload: any) => {
     throw new AppError(httpStatus.BAD_REQUEST, "Password is required");
   }
 
+  const resolvedCountry = (payload.country || payload.address?.country || "").trim();
+  const resolvedCountryCode = (payload.countryCode || "").trim().toLowerCase();
+  const resolvedCountryFlag = (
+    payload.countryFlag ||
+    (resolvedCountryCode ? `https://flagcdn.com/w40/${resolvedCountryCode}.png` : "")
+  ).trim();
+
+  if (role === "buyer" && (!resolvedCountry || (!resolvedCountryFlag && !resolvedCountryCode))) {
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "Buyer country name and country flag are required!"
+    );
+  }
+
   // ✅ Create user with default isEmailVerified = true (Disabled email verification)
   const userData = {
     ...payload,
@@ -56,6 +70,17 @@ const registerUserOnDB = async (payload: any) => {
     role,
     status,
     isEmailVerified: true,
+    ...(resolvedCountry
+      ? {
+          country: resolvedCountry,
+          countryCode: resolvedCountryCode,
+          countryFlag: resolvedCountryFlag,
+          address: {
+            ...(payload.address || {}),
+            country: resolvedCountry,
+          },
+        }
+      : {}),
   };
 
   const user = await UserModel.create(userData);

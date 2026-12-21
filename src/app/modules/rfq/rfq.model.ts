@@ -23,6 +23,9 @@ export type TRFQ = {
   targetPrice?: number;
   images?: string[];
   deliveryLocation?: string;
+  buyerCountry?: string;
+  buyerCountryCode?: string;
+  buyerCountryFlag?: string;
   deadline?: Date;
   status: TRFQStatus;
   proposals: TRFQProposal[];
@@ -81,6 +84,18 @@ const rfqSchema = new Schema<TRFQ>(
     },
     deliveryLocation: {
       type: String,
+    },
+    buyerCountry: {
+      type: String,
+      default: "",
+    },
+    buyerCountryCode: {
+      type: String,
+      default: "",
+    },
+    buyerCountryFlag: {
+      type: String,
+      default: "",
     },
     deadline: {
       type: Date,

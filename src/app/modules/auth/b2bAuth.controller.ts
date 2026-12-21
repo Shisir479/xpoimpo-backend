@@ -9,7 +9,34 @@ import AppError from "../../errors/handleAppError";
 
 // 1. Register B2B Buyer
 const registerBuyer = catchAsync(async (req: Request, res: Response) => {
-  const { name, email, password, contactNo, companyName, buyerCategory, businessType, designation, address } = req.body;
+  const {
+    name,
+    email,
+    password,
+    contactNo,
+    companyName,
+    buyerCategory,
+    businessType,
+    designation,
+    address,
+    country,
+    countryCode,
+    countryFlag,
+  } = req.body;
+
+  const resolvedCountry = (country || address?.country || "").trim();
+  const resolvedCountryCode = (countryCode || "").trim().toLowerCase();
+  const resolvedCountryFlag = (
+    countryFlag ||
+    (resolvedCountryCode ? `https://flagcdn.com/w40/${resolvedCountryCode}.png` : "")
+  ).trim();
+
+  if (!resolvedCountry || (!resolvedCountryFlag && !resolvedCountryCode)) {
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "Buyer country name and country flag are required!"
+    );
+  }
 
   const existing = await UserModel.findOne({
     $or: [{ email }, { contactNo }],
@@ -28,7 +55,13 @@ const registerBuyer = catchAsync(async (req: Request, res: Response) => {
     companyName,
     buyerCategory,
     designation: designation || "",
-    address,
+    country: resolvedCountry,
+    countryCode: resolvedCountryCode,
+    countryFlag: resolvedCountryFlag,
+    address: {
+      ...(address || {}),
+      country: resolvedCountry,
+    },
     auths: [{ provider: "email", providerId: email }],
   });
 
@@ -174,7 +207,7 @@ const exportUsersData = catchAsync(async (req: Request, res: Response) => {
   if (role) filter.role = role;
 
   const users = await UserModel.find(filter)
-    .select("name email contactNo role companyName buyerCategory designation status createdAt")
+    .select("name email contactNo role companyName buyerCategory designation country countryFlag address status createdAt")
     .sort("-createdAt");
 
   // Format as clean tabular JSON for download/Excel export
@@ -187,6 +220,7 @@ const exportUsersData = catchAsync(async (req: Request, res: Response) => {
     "Company / Store": u.companyName || "N/A",
     "Designation": u.designation || "N/A",
     "Category": u.buyerCategory || "N/A",
+    "Country": u.country || u.address?.country || "N/A",
     "Account Status": u.status,
     "Registered Date": u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "N/A",
   }));

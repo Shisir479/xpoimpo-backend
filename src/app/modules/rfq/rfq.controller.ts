@@ -4,16 +4,93 @@ import sendResponse from "../../utils/sendResponse";
 import httpStatus from "http-status";
 import { RFQModel } from "./rfq.model";
 import { ShopModel } from "../shop/shop.model";
+import { UserModel } from "../user/user.model";
 import { VendorTierModel } from "../vendorTier/vendorTier.model";
 import AppError from "../../errors/handleAppError";
 
 // Create RFQ / Timeline Post (by B2B Buyer or Customer)
 const createRFQ = catchAsync(async (req: Request, res: Response) => {
+  let body: any = req.body || {};
+  if (typeof body.data === "string") {
+    try {
+      body = JSON.parse(body.data);
+    } catch {
+      // keep raw body
+    }
+  }
+
   const buyerId =
     (req.user as any)?._id ||
     (req.user as any)?.userId ||
-    req.body.buyerId;
-  const payload = { ...req.body, buyerId };
+    body.buyerId;
+
+  const uploadedFiles = Array.isArray(req.files)
+    ? (req.files as Express.Multer.File[])
+    : [];
+  const uploadedUrls = uploadedFiles
+    .map((file: any) => file?.path)
+    .filter(Boolean);
+
+  let existingImages: string[] = [];
+  if (Array.isArray(body.images)) {
+    existingImages = body.images.filter(Boolean);
+  } else if (typeof body.images === "string" && body.images.trim()) {
+    try {
+      const parsed = JSON.parse(body.images);
+      existingImages = Array.isArray(parsed) ? parsed.filter(Boolean) : [body.images];
+    } catch {
+      existingImages = [body.images];
+    }
+  }
+
+  const images = [...uploadedUrls, ...existingImages];
+
+  const buyer = buyerId
+    ? await UserModel.findById(buyerId).select("country countryCode countryFlag address")
+    : null;
+
+  const buyerCountry = String(
+    buyer?.country ||
+      buyer?.address?.country ||
+      body.buyerCountry ||
+      body.country ||
+      ""
+  ).trim();
+  const buyerCountryCode = String(
+    buyer?.countryCode || body.buyerCountryCode || body.countryCode || ""
+  )
+    .trim()
+    .toLowerCase();
+  const buyerCountryFlag = String(
+    buyer?.countryFlag ||
+      body.buyerCountryFlag ||
+      body.countryFlag ||
+      (buyerCountryCode ? `https://flagcdn.com/w40/${buyerCountryCode}.png` : "")
+  ).trim();
+
+  // Persist country & flag on buyer profile if provided and not yet saved
+  if (buyer && !buyer.country && buyerCountry) {
+    await UserModel.findByIdAndUpdate(buyerId, {
+      country: buyerCountry,
+      countryCode: buyerCountryCode,
+      countryFlag: buyerCountryFlag,
+      "address.country": buyerCountry,
+    });
+  }
+
+  const payload = {
+    ...body,
+    buyerId,
+    quantity: Number(body.quantity) || 1,
+    ...(body.targetPrice !== undefined && body.targetPrice !== ""
+      ? { targetPrice: Number(body.targetPrice) }
+      : { targetPrice: undefined }),
+    images,
+    buyerCountry,
+    buyerCountryCode,
+    buyerCountryFlag,
+  };
+
   const result = await RFQModel.create(payload);
 
   sendResponse(res, {
@@ -50,7 +127,7 @@ const getTimelinePosts = catchAsync(async (req: Request, res: Response) => {
   }
 
   const result = await RFQModel.find(query)
-    .populate("buyerId", "name email contactNo companyName buyerCategory image")
+    .populate("buyerId", "name email contactNo companyName buyerCategory image country countryCode countryFlag address")
     .sort("-createdAt")
     .lean();
 
@@ -136,7 +213,7 @@ const submitQuotation = catchAsync(async (req: Request, res: Response) => {
 const getSingleRFQ = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
   const result = await RFQModel.findById(id)
-    .populate("buyerId", "name email contactNo companyName buyerCategory image")
+    .populate("buyerId", "name email contactNo companyName buyerCategory image country countryCode countryFlag address")
     .populate("proposals.shopId", "basicInfo logo tier");
 
   if (!result) {

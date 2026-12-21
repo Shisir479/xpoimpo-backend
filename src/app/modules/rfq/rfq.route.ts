@@ -1,5 +1,6 @@
 import { Router } from "express";
 import auth from "../../middlewares/auth";
+import { multerUpload } from "../../config/multer.config";
 import { RFQControllers } from "./rfq.controller";
 
 const router = Router();
@@ -75,34 +76,56 @@ router.get(
       }
       const list = await RFQModel.find(filter)
         .sort({ createdAt: -1 })
-        .populate("buyerId", "name email companyName contactNo role")
+        .populate("buyerId", "name email companyName contactNo role country countryCode countryFlag address")
         .populate("proposals.vendorId", "name email contactNo")
         .populate("proposals.shopId", "basicInfo.name shopSetting.contactNo")
         .lean();
 
-      const finalData = list.map((item: any) => ({
-        ...item,
-        canSubmitQuotation,
-        canSubmitProductQuotation,
-        ...(hideBuyerLocation ? { deliveryLocation: "Hidden" } : {}),
-        ...(item.buyerId
-          ? {
-              buyerId: {
-                ...item.buyerId,
-                name: hideBuyerName ? "Hidden" : item.buyerId.name,
-                contactNo:
-                  hideBuyerInfo || hideBuyerPhone
-                    ? "Hidden"
-                    : item.buyerId.contactNo,
-                email:
-                  hideBuyerInfo || hideBuyerEmail
-                    ? "Hidden"
-                    : item.buyerId.email,
-                companyName: hideBuyerInfo ? "Hidden" : item.buyerId.companyName,
-              },
-            }
-          : {}),
-      }));
+      const finalData = list.map((item: any) => {
+        const buyerCountry =
+          item.buyerCountry ||
+          item.buyerId?.country ||
+          item.buyerId?.address?.country ||
+          "";
+        const buyerCountryCode =
+          item.buyerCountryCode || item.buyerId?.countryCode || "";
+        const buyerCountryFlag =
+          item.buyerCountryFlag ||
+          item.buyerId?.countryFlag ||
+          (buyerCountryCode
+            ? `https://flagcdn.com/w40/${String(buyerCountryCode).toLowerCase()}.png`
+            : "");
+
+        return {
+          ...item,
+          buyerCountry,
+          buyerCountryCode,
+          buyerCountryFlag,
+          canSubmitQuotation,
+          canSubmitProductQuotation,
+          ...(hideBuyerLocation ? { deliveryLocation: "Hidden" } : {}),
+          ...(item.buyerId
+            ? {
+                buyerId: {
+                  ...item.buyerId,
+                  country: buyerCountry,
+                  countryCode: buyerCountryCode,
+                  countryFlag: buyerCountryFlag,
+                  name: hideBuyerName ? "Hidden" : item.buyerId.name,
+                  contactNo:
+                    hideBuyerInfo || hideBuyerPhone
+                      ? "Hidden"
+                      : item.buyerId.contactNo,
+                  email:
+                    hideBuyerInfo || hideBuyerEmail
+                      ? "Hidden"
+                      : item.buyerId.email,
+                  companyName: hideBuyerInfo ? "Hidden" : item.buyerId.companyName,
+                },
+              }
+            : {}),
+        };
+      });
 
       res.status(200).json({
         success: true,
@@ -118,6 +141,7 @@ router.get(
 // Post inquiry/RFQ on timeline (B2B Buyer, Customer, Admin)
 router.post(
   "/",
+  multerUpload.array("images", 5),
   RFQControllers.createRFQ
 );
 
