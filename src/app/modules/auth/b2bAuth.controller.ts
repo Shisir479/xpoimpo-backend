@@ -148,6 +148,25 @@ const registerVendor = catchAsync(async (req: Request, res: Response) => {
     .replace(/[^\w\s-]/g, "")
     .replace(/\s+/g, "-") + `-${Date.now().toString().slice(-4)}`;
 
+  let parsedAddress: Record<string, any> = {};
+  if (typeof address === "string") {
+    try {
+      parsedAddress = JSON.parse(address);
+    } catch {
+      parsedAddress = { district: address };
+    }
+  } else if (address && typeof address === "object") {
+    parsedAddress = address;
+  }
+
+  const resolvedCity =
+    parsedAddress?.city || parsedAddress?.district || "New York";
+  const resolvedState =
+    parsedAddress?.state || parsedAddress?.district || "NY";
+  const resolvedCountry = parsedAddress?.country || "United States";
+  const resolvedStreet = parsedAddress?.streetAddress || "Market Street";
+  const resolvedZip = parsedAddress?.zip || "10001";
+
   const shop = await ShopModel.create({
     vendorId: vendor._id,
     logo: uploadedLogo,
@@ -158,11 +177,11 @@ const registerVendor = catchAsync(async (req: Request, res: Response) => {
       description: `${category || "General"} Merchant Shop on Xpoimpo`,
     },
     shopAddress: {
-      country: "Bangladesh",
-      city: (typeof address === "object" ? address?.district : address) || "Dhaka",
-      state: (typeof address === "object" ? address?.district : address) || "Dhaka",
-      zip: "1000",
-      streetAddress: (typeof address === "object" ? address?.streetAddress : "") || "Market Area",
+      country: resolvedCountry,
+      city: resolvedCity,
+      state: resolvedState,
+      zip: resolvedZip,
+      streetAddress: resolvedStreet,
     },
     notificationEmail: {
       notificationEmail: email,
