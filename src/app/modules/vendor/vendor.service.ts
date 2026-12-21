@@ -40,9 +40,22 @@ const getAllVendorFromDB = async (query: Record<string, unknown>) => {
         tier: shop?.tier || "Standard",
         shopId: shop?._id?.toString() || null,
         city: shop?.shopAddress?.city || "Bangladesh",
+        isFeaturedShop: Boolean(shop?.isFeaturedShop),
+        sortOrder:
+          typeof shop?.sortOrder === "number" && shop.sortOrder < 999999
+            ? shop.sortOrder
+            : null,
       };
     })
   );
+
+  vendorData.sort((a, b) => {
+    const orderDiff = (a.sortOrder ?? 999999) - (b.sortOrder ?? 999999);
+    if (orderDiff !== 0) return orderDiff;
+    const featuredDiff = Number(b.isFeaturedShop) - Number(a.isFeaturedShop);
+    if (featuredDiff !== 0) return featuredDiff;
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
 
   return vendorData;
 };

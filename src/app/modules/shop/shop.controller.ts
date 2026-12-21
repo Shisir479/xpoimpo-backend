@@ -109,6 +109,18 @@ const updateShop = catchAsync(async (req, res) => {
   });
 });
 
+const updateShopFeaturedOrder = catchAsync(async (req, res) => {
+  const { id } = req.params;
+  const result = await shopServices.updateShopFeaturedOrderIntoDB(id, req.body);
+
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "Shop home order updated successfully!",
+    data: result,
+  });
+});
+
 const getMyShopData = catchAsync(async (req, res) => {
   const vendorId = req?.params?.id;
 
@@ -129,6 +141,7 @@ export const shopControllers = {
   createShop,
   toggleShopStatus,
   updateShop,
+  updateShopFeaturedOrder,
   deleteShop,
   getMyShopData,
 };

@@ -13,7 +13,7 @@ const auth = (...requiredRoles: TUserRole[]) => {
     if (req.headers.authorization && req.headers.authorization.startsWith("Bearer ")) {
       token = req.headers.authorization.split(" ")[1];
     } else if (req.headers.cookie) {
-      const match = req.headers.cookie.match(/(?:^|;\s*)token=([^;]+)/);
+      const match = req.headers.cookie.match(/(?:^|;\s*)(?:token|accessToken)=([^;]+)/);
       if (match) {
         token = match[1];
       }

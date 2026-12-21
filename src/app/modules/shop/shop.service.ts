@@ -9,7 +9,18 @@ import { ProductModel } from "../product/product.model";
 import { OrderModel } from "../order/order.model";
 
 const getAllShopsFromDB = async (query: Record<string, unknown>) => {
-  const shopQuery = new QueryBuilder(ShopModel.find(), query)
+  // Ensure legacy shop docs without sortOrder sort after explicitly ranked shops
+  await ShopModel.updateMany(
+    { sortOrder: null },
+    { $set: { sortOrder: 999999 } }
+  );
+
+  const normalizedQuery: Record<string, unknown> = { ...query };
+  if (!normalizedQuery.sort) {
+    normalizedQuery.sort = "sortOrder,-isFeaturedShop,-createdAt";
+  }
+
+  const shopQuery = new QueryBuilder(ShopModel.find(), normalizedQuery)
     .search(ShopSearchableFields)
     .filter()
     .sort()
@@ -174,6 +185,50 @@ const updateShopIntoDB = async (
   return updatedShop;
 };
 
+const updateShopFeaturedOrderIntoDB = async (
+  id: string,
+  payload: { isFeaturedShop?: boolean; sortOrder?: number | null }
+) => {
+  const shop = await ShopModel.findById(id);
+  if (!shop) {
+    throw new AppError(httpStatus.NOT_FOUND, "Shop not found!");
+  }
+
+  const updateFields: Record<string, unknown> = {};
+
+  if (typeof payload.isFeaturedShop === "boolean") {
+    updateFields.isFeaturedShop = payload.isFeaturedShop;
+  }
+
+  if (payload.sortOrder === null) {
+    updateFields.sortOrder = 999999;
+  } else if (typeof payload.sortOrder === "number" && Number.isFinite(payload.sortOrder)) {
+    const targetOrder = Math.max(1, Math.floor(payload.sortOrder));
+    const existingAtRank = await ShopModel.findOne({
+      _id: { $ne: id },
+      sortOrder: targetOrder,
+    });
+    if (existingAtRank) {
+      await ShopModel.updateMany(
+        {
+          _id: { $ne: id },
+          sortOrder: { $gte: targetOrder, $lt: 999999 },
+        },
+        { $inc: { sortOrder: 1 } }
+      );
+    }
+    updateFields.sortOrder = targetOrder;
+  }
+
+  const updatedShop = await ShopModel.findByIdAndUpdate(
+    id,
+    { $set: updateFields },
+    { new: true, runValidators: true }
+  );
+
+  return updatedShop;
+};
+
 const deleteShopFromDB = async (ShopId: string, payload: TShopDeletedBy) => {
   const isShopExists = await ShopModel.findById(ShopId);
   if (!isShopExists) {
@@ -263,6 +318,7 @@ export const shopServices = {
   createShopIntoDB,
   toggleShopActiveStatusIntoDB,
   updateShopIntoDB,
+  updateShopFeaturedOrderIntoDB,
   deleteShopFromDB,
   getMyShopDataFromDB,
 };

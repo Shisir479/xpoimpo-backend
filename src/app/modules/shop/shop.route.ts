@@ -5,6 +5,7 @@ import {
   createShopZodSchema,
   shopDeleteZodSchema,
   shopStatusUpdateZodSchema,
+  updateShopFeaturedOrderZodSchema,
   updateShopZodSchema,
 } from "./shop.validations";
 import { multerUpload } from "../../config/multer.config";
@@ -21,6 +22,12 @@ router.patch(
   "/update-status/:id",
   validateRequest(shopStatusUpdateZodSchema),
   shopControllers.toggleShopStatus
+);
+
+router.patch(
+  "/featured-order/:id",
+  validateRequest(updateShopFeaturedOrderZodSchema),
+  shopControllers.updateShopFeaturedOrder
 );
 
 router.post(

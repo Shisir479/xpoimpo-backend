@@ -140,6 +140,8 @@ export const createShopZodSchema = z.object({
   currentBalance: z.number().optional(),
   status: z.enum(["active", "inactive", "pending"]).optional(),
   isApproved: z.boolean().optional(),
+  isFeaturedShop: z.boolean().optional(),
+  sortOrder: z.number().int().min(1).nullable().optional(),
 
   products: z.array(z.string()).optional(),
   orders: z.array(z.string()).optional(),
@@ -147,6 +149,11 @@ export const createShopZodSchema = z.object({
   withdrawals: z.array(z.string()).optional(),
   attributes: z.array(z.string()).optional(),
   coupons: z.array(z.string()).optional(),
+});
+
+export const updateShopFeaturedOrderZodSchema = z.object({
+  isFeaturedShop: z.boolean().optional(),
+  sortOrder: z.number().int().min(1).nullable().optional(),
 });
 
 //update status
@@ -180,6 +187,8 @@ export const updateShopZodSchema = z.object({
   currentBalance: z.number().optional(),
   status: z.enum(["active", "inactive", "pending"]).optional(),
   isApproved: z.boolean().optional(),
+  isFeaturedShop: z.boolean().optional(),
+  sortOrder: z.number().int().min(1).nullable().optional(),
 
   products: z.array(z.string()).optional(),
   orders: z.array(z.string()).optional(),
@@ -187,4 +196,9 @@ export const updateShopZodSchema = z.object({
   withdrawals: z.array(z.string()).optional(),
   attributes: z.array(z.string()).optional(),
   coupons: z.array(z.string()).optional(),
+});
+
+export const updateShopFeaturedOrderZodSchema = z.object({
+  isFeaturedShop: z.boolean().optional(),
+  sortOrder: z.number().int().min(1).nullable().optional(),
 });

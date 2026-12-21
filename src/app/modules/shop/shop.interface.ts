@@ -71,6 +71,7 @@ export type TShop = {
   maxImagesLimit?: number;
   isFeaturedShop?: boolean;
   hasPriorityListing?: boolean;
+  sortOrder?: number;
   paymentInfoRecord?: {
     amount?: number;
     transactionId?: string;
