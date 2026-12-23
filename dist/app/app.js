@@ -25,30 +25,41 @@ const notFound_1 = __importDefault(require("./middlewares/notFound"));
 const routes_1 = __importDefault(require("./routes"));
 const mongoose_1 = __importDefault(require("mongoose"));
 const app = (0, express_1.default)();
+const ALLOWED_ORIGINS = new Set([
+    "http://localhost:3000",
+    "http://localhost:3001",
+    "http://localhost:3002",
+    "http://localhost:3003",
+    "http://localhost:3004",
+    "https://milko-home-lime.vercel.app",
+    "https://milkoecomtwo.vercel.app",
+    "https://rong-maya-admin.vercel.app",
+    "https://milkomart.com",
+    "https://www.milkomart.com",
+    "https://backend.milkomart.com",
+    "https://admin.milkomart.com",
+    "https://www.admin.milkomart.com",
+    "https://milko2-admin.vercel.app",
+    "https://milko-admin-panel-blond.vercel.app",
+    "https://milko-home-one.vercel.app",
+    "https://xpoimpo-website.vercel.app",
+    "https://xpoimpo-admin.vercel.app",
+    "https://xpoimpo.com",
+    "https://www.xpoimpo.com",
+]);
 app.use((0, cors_1.default)({
-    origin: [
-        "***",
-        "https://milko-home-lime.vercel.app",
-        "https://milkoecomtwo.vercel.app",
-        "http://localhost:3000",
-        "http://localhost:3001",
-        "http://localhost:3002",
-        "http://localhost:3003",
-        "https://rong-maya-admin.vercel.app",
-        "http://localhost:3004",
-        "https://milkomart.com",
-        "https://backend.milkomart.com",
-        "https://milko2-admin.vercel.app",
-        "https://milko2-admin.vercel.app",
-        "https://www.milkomart.com",
-        "https://admin.milkomart.com",
-        "https://www.admin.milkomart.com",
-        "https://milko-admin-panel-blond.vercel.app",
-        "https://milko-home-one.vercel.app",
-        "https://xpoimpo-website.vercel.app",
-        "https://xpoimpo-admin.vercel.app"
-    ],
-    credentials: true
+    origin: (origin, callback) => {
+        if (!origin)
+            return callback(null, true);
+        if (ALLOWED_ORIGINS.has(origin) ||
+            /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin) ||
+            /^https:\/\/([a-z0-9-]+\.)?xpoimpo\.com$/i.test(origin) ||
+            /^http:\/\/localhost:\d+$/i.test(origin)) {
+            return callback(null, true);
+        }
+        return callback(null, false);
+    },
+    credentials: true,
 }));
 // Serverless DB Connection Middleware
 let cachedDbConnection = null;
