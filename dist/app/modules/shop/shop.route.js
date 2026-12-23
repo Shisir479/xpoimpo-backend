@@ -14,6 +14,7 @@ router.get("/", shop_controller_1.shopControllers.getAllShop);
 router.get("/stats/all-shop-stats", shop_controller_1.shopControllers.getShopStats);
 router.get("/:id", shop_controller_1.shopControllers.getSingleShop);
 router.patch("/update-status/:id", (0, validateRequest_1.default)(shop_validations_1.shopStatusUpdateZodSchema), shop_controller_1.shopControllers.toggleShopStatus);
+router.patch("/featured-order/:id", (0, validateRequest_1.default)(shop_validations_1.updateShopFeaturedOrderZodSchema), shop_controller_1.shopControllers.updateShopFeaturedOrder);
 router.post("/create-shop/:id", multer_config_1.multerUpload.fields([
     { name: "shopLogofile", maxCount: 1 },
     { name: "shopCoverFile", maxCount: 1 },

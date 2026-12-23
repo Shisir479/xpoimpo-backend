@@ -11,5 +11,6 @@ const vendor_validations_1 = require("./vendor.validations");
 const router = express_1.default.Router();
 router.get("/", vendor_controller_1.vendorControllers.getAllVendor);
 router.get("/:id", vendor_controller_1.vendorControllers.getSingleVendor);
+router.delete("/:id", vendor_controller_1.vendorControllers.deleteVendor);
 router.post("/create-vendor", (0, validateRequest_1.default)(vendor_validations_1.createVendorZodSchema), vendor_controller_1.vendorControllers.createVendor);
 exports.VendorRoutes = router;

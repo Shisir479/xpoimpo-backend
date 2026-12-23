@@ -93,6 +93,16 @@ const updateShop = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, voi
         data: result,
     });
 }));
+const updateShopFeaturedOrder = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { id } = req.params;
+    const result = yield shop_service_1.shopServices.updateShopFeaturedOrderIntoDB(id, req.body);
+    (0, sendResponse_1.default)(res, {
+        success: true,
+        statusCode: http_status_1.default.OK,
+        message: "Shop home order updated successfully!",
+        data: result,
+    });
+}));
 const getMyShopData = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;
     const vendorId = (_a = req === null || req === void 0 ? void 0 : req.params) === null || _a === void 0 ? void 0 : _a.id;
@@ -111,6 +121,7 @@ exports.shopControllers = {
     createShop,
     toggleShopStatus,
     updateShop,
+    updateShopFeaturedOrder,
     deleteShop,
     getMyShopData,
 };

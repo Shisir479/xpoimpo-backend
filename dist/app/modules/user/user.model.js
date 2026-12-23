@@ -121,6 +121,18 @@ const userSchema = new mongoose_1.Schema({
         type: String,
         default: "",
     },
+    country: {
+        type: String,
+        default: "",
+    },
+    countryCode: {
+        type: String,
+        default: "",
+    },
+    countryFlag: {
+        type: String,
+        default: "",
+    },
 }, {
     timestamps: true, // Automatically add createdAt and updatedAt fields
 });

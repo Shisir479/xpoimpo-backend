@@ -22,7 +22,13 @@ const user_model_1 = require("../user/user.model");
 const product_model_1 = require("../product/product.model");
 const order_model_1 = require("../order/order.model");
 const getAllShopsFromDB = (query) => __awaiter(void 0, void 0, void 0, function* () {
-    const shopQuery = new QueryBuilder_1.default(shop_model_1.ShopModel.find(), query)
+    // Ensure legacy shop docs without sortOrder sort after explicitly ranked shops
+    yield shop_model_1.ShopModel.updateMany({ sortOrder: null }, { $set: { sortOrder: 999999 } });
+    const normalizedQuery = Object.assign({}, query);
+    if (!normalizedQuery.sort) {
+        normalizedQuery.sort = "sortOrder,-isFeaturedShop,-createdAt";
+    }
+    const shopQuery = new QueryBuilder_1.default(shop_model_1.ShopModel.find(), normalizedQuery)
         .search(shop_const_1.ShopSearchableFields)
         .filter()
         .sort()
@@ -145,6 +151,35 @@ const updateShopIntoDB = (id, userId, payload) => __awaiter(void 0, void 0, void
     });
     return updatedShop;
 });
+const updateShopFeaturedOrderIntoDB = (id, payload) => __awaiter(void 0, void 0, void 0, function* () {
+    const shop = yield shop_model_1.ShopModel.findById(id);
+    if (!shop) {
+        throw new handleAppError_1.default(http_status_1.default.NOT_FOUND, "Shop not found!");
+    }
+    const updateFields = {};
+    if (typeof payload.isFeaturedShop === "boolean") {
+        updateFields.isFeaturedShop = payload.isFeaturedShop;
+    }
+    if (payload.sortOrder === null) {
+        updateFields.sortOrder = 999999;
+    }
+    else if (typeof payload.sortOrder === "number" && Number.isFinite(payload.sortOrder)) {
+        const targetOrder = Math.max(1, Math.floor(payload.sortOrder));
+        const existingAtRank = yield shop_model_1.ShopModel.findOne({
+            _id: { $ne: id },
+            sortOrder: targetOrder,
+        });
+        if (existingAtRank) {
+            yield shop_model_1.ShopModel.updateMany({
+                _id: { $ne: id },
+                sortOrder: { $gte: targetOrder, $lt: 999999 },
+            }, { $inc: { sortOrder: 1 } });
+        }
+        updateFields.sortOrder = targetOrder;
+    }
+    const updatedShop = yield shop_model_1.ShopModel.findByIdAndUpdate(id, { $set: updateFields }, { new: true, runValidators: true });
+    return updatedShop;
+});
 const deleteShopFromDB = (ShopId, payload) => __awaiter(void 0, void 0, void 0, function* () {
     const isShopExists = yield shop_model_1.ShopModel.findById(ShopId);
     if (!isShopExists) {
@@ -214,6 +249,7 @@ exports.shopServices = {
     createShopIntoDB,
     toggleShopActiveStatusIntoDB,
     updateShopIntoDB,
+    updateShopFeaturedOrderIntoDB,
     deleteShopFromDB,
     getMyShopDataFromDB,
 };

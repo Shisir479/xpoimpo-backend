@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.updateShopZodSchema = exports.shopDeleteZodSchema = exports.shopStatusUpdateZodSchema = exports.createShopZodSchema = exports.shopMaintenanceSettingZodSchema = exports.shopSettingZodSchema = exports.emailNotificationZodSchema = exports.shopAddressZodSchema = exports.paymentInfoZodSchema = exports.basicInfoZodSchema = void 0;
+exports.updateShopFeaturedOrderZodSchema = exports.updateShopZodSchema = exports.shopDeleteZodSchema = exports.shopStatusUpdateZodSchema = exports.createShopZodSchema = exports.shopMaintenanceSettingZodSchema = exports.shopSettingZodSchema = exports.emailNotificationZodSchema = exports.shopAddressZodSchema = exports.paymentInfoZodSchema = exports.basicInfoZodSchema = void 0;
 const zod_1 = require("zod");
 // 🔹 Sub Schemas
 exports.basicInfoZodSchema = zod_1.z.object({
@@ -114,6 +114,8 @@ exports.createShopZodSchema = zod_1.z.object({
     currentBalance: zod_1.z.number().optional(),
     status: zod_1.z.enum(["active", "inactive", "pending"]).optional(),
     isApproved: zod_1.z.boolean().optional(),
+    isFeaturedShop: zod_1.z.boolean().optional(),
+    sortOrder: zod_1.z.number().int().min(1).nullable().optional(),
     products: zod_1.z.array(zod_1.z.string()).optional(),
     orders: zod_1.z.array(zod_1.z.string()).optional(),
     transactions: zod_1.z.array(zod_1.z.string()).optional(),
@@ -146,10 +148,16 @@ exports.updateShopZodSchema = zod_1.z.object({
     currentBalance: zod_1.z.number().optional(),
     status: zod_1.z.enum(["active", "inactive", "pending"]).optional(),
     isApproved: zod_1.z.boolean().optional(),
+    isFeaturedShop: zod_1.z.boolean().optional(),
+    sortOrder: zod_1.z.number().int().min(1).nullable().optional(),
     products: zod_1.z.array(zod_1.z.string()).optional(),
     orders: zod_1.z.array(zod_1.z.string()).optional(),
     transactions: zod_1.z.array(zod_1.z.string()).optional(),
     withdrawals: zod_1.z.array(zod_1.z.string()).optional(),
     attributes: zod_1.z.array(zod_1.z.string()).optional(),
     coupons: zod_1.z.array(zod_1.z.string()).optional(),
+});
+exports.updateShopFeaturedOrderZodSchema = zod_1.z.object({
+    isFeaturedShop: zod_1.z.boolean().optional(),
+    sortOrder: zod_1.z.number().int().min(1).nullable().optional(),
 });

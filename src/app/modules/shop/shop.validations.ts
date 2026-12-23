@@ -151,11 +151,6 @@ export const createShopZodSchema = z.object({
   coupons: z.array(z.string()).optional(),
 });
 
-export const updateShopFeaturedOrderZodSchema = z.object({
-  isFeaturedShop: z.boolean().optional(),
-  sortOrder: z.number().int().min(1).nullable().optional(),
-});
-
 //update status
 
 export const shopStatusUpdateZodSchema = z.object({

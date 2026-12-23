@@ -46,8 +46,19 @@ const createVendor = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, v
         data: result,
     });
 }));
+const deleteVendor = (0, catchAsync_1.default)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { id } = req.params;
+    const result = yield vendor_service_1.vendorServices.deleteVendorFromDB(id);
+    (0, sendResponse_1.default)(res, {
+        success: true,
+        statusCode: http_status_1.default.OK,
+        message: "Vendor deleted successfully!",
+        data: result,
+    });
+}));
 exports.vendorControllers = {
     createVendor,
     getSingleVendor,
     getAllVendor,
+    deleteVendor,
 };

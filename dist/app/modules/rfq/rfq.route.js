@@ -48,6 +48,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.RFQRoutes = void 0;
 const express_1 = require("express");
 const auth_1 = __importDefault(require("../../middlewares/auth"));
+const multer_config_1 = require("../../config/multer.config");
 const rfq_controller_1 = require("./rfq.controller");
 const router = (0, express_1.Router)();
 // Get RFQs (Buyers see their own, Vendors/Admins see all open RFQs)
@@ -118,20 +119,36 @@ router.get("/", (req, res, next) => __awaiter(void 0, void 0, void 0, function* 
         }
         const list = yield RFQModel.find(filter)
             .sort({ createdAt: -1 })
-            .populate("buyerId", "name email companyName contactNo role")
+            .populate("buyerId", "name email companyName contactNo role country countryCode countryFlag address image")
             .populate("proposals.vendorId", "name email contactNo")
             .populate("proposals.shopId", "basicInfo.name shopSetting.contactNo")
             .lean();
-        const finalData = list.map((item) => (Object.assign(Object.assign(Object.assign(Object.assign({}, item), { canSubmitQuotation,
-            canSubmitProductQuotation }), (hideBuyerLocation ? { deliveryLocation: "Hidden" } : {})), (item.buyerId
-            ? {
-                buyerId: Object.assign(Object.assign({}, item.buyerId), { name: hideBuyerName ? "Hidden" : item.buyerId.name, contactNo: hideBuyerInfo || hideBuyerPhone
-                        ? "Hidden"
-                        : item.buyerId.contactNo, email: hideBuyerInfo || hideBuyerEmail
-                        ? "Hidden"
-                        : item.buyerId.email, companyName: hideBuyerInfo ? "Hidden" : item.buyerId.companyName }),
-            }
-            : {}))));
+        const finalData = list.map((item) => {
+            var _a, _b, _c, _d, _e;
+            const buyerCountry = item.buyerCountry ||
+                ((_a = item.buyerId) === null || _a === void 0 ? void 0 : _a.country) ||
+                ((_c = (_b = item.buyerId) === null || _b === void 0 ? void 0 : _b.address) === null || _c === void 0 ? void 0 : _c.country) ||
+                "";
+            const buyerCountryCode = item.buyerCountryCode || ((_d = item.buyerId) === null || _d === void 0 ? void 0 : _d.countryCode) || "";
+            const buyerCountryFlag = item.buyerCountryFlag ||
+                ((_e = item.buyerId) === null || _e === void 0 ? void 0 : _e.countryFlag) ||
+                (buyerCountryCode
+                    ? `https://flagcdn.com/w40/${String(buyerCountryCode).toLowerCase()}.png`
+                    : "");
+            return Object.assign(Object.assign(Object.assign(Object.assign({}, item), { buyerCountry,
+                buyerCountryCode,
+                buyerCountryFlag,
+                canSubmitQuotation,
+                canSubmitProductQuotation }), (hideBuyerLocation ? { deliveryLocation: "Hidden" } : {})), (item.buyerId
+                ? {
+                    buyerId: Object.assign(Object.assign({}, item.buyerId), { country: buyerCountry, countryCode: buyerCountryCode, countryFlag: buyerCountryFlag, name: hideBuyerName ? "Hidden" : item.buyerId.name, contactNo: hideBuyerInfo || hideBuyerPhone
+                            ? "Hidden"
+                            : item.buyerId.contactNo, email: hideBuyerInfo || hideBuyerEmail
+                            ? "Hidden"
+                            : item.buyerId.email, companyName: hideBuyerInfo ? "Hidden" : item.buyerId.companyName }),
+                }
+                : {}));
+        });
         res.status(200).json({
             success: true,
             message: "RFQs fetched successfully",
@@ -143,7 +160,7 @@ router.get("/", (req, res, next) => __awaiter(void 0, void 0, void 0, function* 
     }
 }));
 // Post inquiry/RFQ on timeline (B2B Buyer, Customer, Admin)
-router.post("/", rfq_controller_1.RFQControllers.createRFQ);
+router.post("/", multer_config_1.multerUpload.array("images", 5), rfq_controller_1.RFQControllers.createRFQ);
 // View timeline (Vendor tier checked inside controller, Admin can always see)
 router.get("/timeline", (0, auth_1.default)("vendor", "admin", "super-admin"), rfq_controller_1.RFQControllers.getTimelinePosts);
 // Submit quotation by vendor

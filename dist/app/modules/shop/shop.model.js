@@ -97,6 +97,10 @@ const shopSchema = new mongoose_1.Schema({
         type: Boolean,
         default: false,
     },
+    sortOrder: {
+        type: Number,
+        default: 999999,
+    },
     paymentInfoRecord: {
         amount: { type: Number, default: 0 },
         transactionId: { type: String, default: "" },

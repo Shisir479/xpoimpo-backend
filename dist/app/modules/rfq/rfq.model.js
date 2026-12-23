@@ -48,6 +48,22 @@ const rfqSchema = new mongoose_1.Schema({
     deliveryLocation: {
         type: String,
     },
+    packaging: {
+        type: String,
+        default: "",
+    },
+    buyerCountry: {
+        type: String,
+        default: "",
+    },
+    buyerCountryCode: {
+        type: String,
+        default: "",
+    },
+    buyerCountryFlag: {
+        type: String,
+        default: "",
+    },
     deadline: {
         type: Date,
     },

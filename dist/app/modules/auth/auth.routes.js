@@ -27,7 +27,10 @@ const router = express_1.default.Router();
 router.post("/register", (0, validateRequest_1.default)(auth_validations_1.AuthValidations.registerUser), auth_controller_1.AuthController.registerUser);
 // B2B Specific Registrations
 router.post("/register-buyer", b2bAuth_controller_1.B2BAuthControllers.registerBuyer);
-router.post("/register-vendor", multer_config_1.multerUpload.single("logo"), b2bAuth_controller_1.B2BAuthControllers.registerVendor);
+router.post("/register-vendor", multer_config_1.multerUpload.fields([
+    { name: "logo", maxCount: 1 },
+    { name: "coverImage", maxCount: 1 },
+]), b2bAuth_controller_1.B2BAuthControllers.registerVendor);
 // Admin Data Export (Excel / CSV / Word compatible)
 router.get("/export-users", (0, checkAuth_1.checkAuth)("admin", "super-admin"), b2bAuth_controller_1.B2BAuthControllers.exportUsersData);
 router.post("/login", (0, validateRequest_1.default)(auth_validations_1.AuthValidations.loginUser), auth_controller_1.AuthController.loginUser);

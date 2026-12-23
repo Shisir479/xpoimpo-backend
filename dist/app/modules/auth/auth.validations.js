@@ -18,6 +18,12 @@ const registerUser = zod_1.default.object({
     contactNo: zod_1.default.string().optional(),
     role: zod_1.default.string().optional(),
     address: zod_1.default.any().optional(),
+    companyName: zod_1.default.string().optional(),
+    buyerCategory: zod_1.default.string().optional(),
+    designation: zod_1.default.string().optional(),
+    country: zod_1.default.string().optional(),
+    countryCode: zod_1.default.string().optional(),
+    countryFlag: zod_1.default.string().optional(),
     password: zod_1.default
         .string()
         .min(6, "Password must be at least 6 characters long!")
@@ -30,6 +36,17 @@ const registerUser = zod_1.default.object({
 }, {
     message: "Email is required for non-SR users",
     path: ["email"]
+}).refine(data => {
+    var _a, _b, _c, _d, _e;
+    if (data.role === "buyer") {
+        const hasCountry = Boolean(((_a = data.country) === null || _a === void 0 ? void 0 : _a.trim()) || ((_c = (_b = data.address) === null || _b === void 0 ? void 0 : _b.country) === null || _c === void 0 ? void 0 : _c.trim()));
+        const hasFlag = Boolean(((_d = data.countryFlag) === null || _d === void 0 ? void 0 : _d.trim()) || ((_e = data.countryCode) === null || _e === void 0 ? void 0 : _e.trim()));
+        return hasCountry && hasFlag;
+    }
+    return true;
+}, {
+    message: "Buyer country name and country flag are required",
+    path: ["country"]
 });
 const loginUser = zod_1.default.object({
     email: zod_1.default

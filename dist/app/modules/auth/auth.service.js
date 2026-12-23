@@ -24,7 +24,7 @@ const generate_otp_1 = require("../../utils/generate.otp");
 const otp_service_1 = require("../otp/otp.service");
 const user_model_1 = require("../user/user.model");
 const registerUserOnDB = (payload) => __awaiter(void 0, void 0, void 0, function* () {
-    var _a, _b;
+    var _a, _b, _c;
     const role = payload.role || "customer";
     if (role !== "sr" && !payload.email) {
         throw new handleAppError_1.default(http_status_1.default.BAD_REQUEST, "Email is required");
@@ -52,10 +52,24 @@ const registerUserOnDB = (payload) => __awaiter(void 0, void 0, void 0, function
     if (!(payload === null || payload === void 0 ? void 0 : payload.password)) {
         throw new handleAppError_1.default(http_status_1.default.BAD_REQUEST, "Password is required");
     }
+    const resolvedCountry = (payload.country || ((_b = payload.address) === null || _b === void 0 ? void 0 : _b.country) || "").trim();
+    const resolvedCountryCode = (payload.countryCode || "").trim().toLowerCase();
+    const resolvedCountryFlag = (payload.countryFlag ||
+        (resolvedCountryCode ? `https://flagcdn.com/w40/${resolvedCountryCode}.png` : "")).trim();
+    if (role === "buyer" && (!resolvedCountry || (!resolvedCountryFlag && !resolvedCountryCode))) {
+        throw new handleAppError_1.default(http_status_1.default.BAD_REQUEST, "Buyer country name and country flag are required!");
+    }
     // ✅ Create user with default isEmailVerified = true (Disabled email verification)
-    const userData = Object.assign(Object.assign({}, payload), { contactNo: (_b = payload.contactNo) === null || _b === void 0 ? void 0 : _b.trim(), email,
+    const userData = Object.assign(Object.assign(Object.assign({}, payload), { contactNo: (_c = payload.contactNo) === null || _c === void 0 ? void 0 : _c.trim(), email,
         role,
-        status, isEmailVerified: true });
+        status, isEmailVerified: true }), (resolvedCountry
+        ? {
+            country: resolvedCountry,
+            countryCode: resolvedCountryCode,
+            countryFlag: resolvedCountryFlag,
+            address: Object.assign(Object.assign({}, (payload.address || {})), { country: resolvedCountry }),
+        }
+        : {}));
     const user = yield user_model_1.UserModel.create(userData);
     // ✅ Generate and store OTP (Disabled as per request)
     // const otp = generateOTP();
