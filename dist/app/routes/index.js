@@ -33,6 +33,7 @@ const vendor_route_1 = require("../modules/vendor/vendor.route");
 const withdrawals_routes_1 = require("./../modules/withdrawals/withdrawals.routes");
 const steadfast_routes_1 = require("../modules/courier/steadfast.routes");
 const rfq_route_1 = require("../modules/rfq/rfq.route");
+const support_route_1 = require("../modules/support/support.route");
 const lead_route_1 = require("../modules/lead/lead.route");
 const subscription_route_1 = require("../modules/subscription/subscription.route");
 const vendorTier_route_1 = require("../modules/vendorTier/vendorTier.route");
@@ -153,6 +154,10 @@ const moduleRoutes = [
     {
         path: "/rfq",
         route: rfq_route_1.RFQRoutes,
+    },
+    {
+        path: "/support",
+        route: support_route_1.SupportRoutes,
     },
     {
         path: "/leads",
