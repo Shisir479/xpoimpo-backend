@@ -29,6 +29,7 @@ import { WithdrawalRoutes } from "./../modules/withdrawals/withdrawals.routes";
 
 import { steadfastRoutes } from "../modules/courier/steadfast.routes";
 import { RFQRoutes } from "../modules/rfq/rfq.route";
+import { SupportRoutes } from "../modules/support/support.route";
 import { LeadRoutes } from "../modules/lead/lead.route";
 import { SubscriptionRoutes } from "../modules/subscription/subscription.route";
 import { VendorTierRoutes } from "../modules/vendorTier/vendorTier.route";
@@ -151,6 +152,10 @@ const moduleRoutes = [
   {
     path: "/rfq",
     route: RFQRoutes,
+  },
+  {
+    path: "/support",
+    route: SupportRoutes,
   },
   {
     path: "/leads",
